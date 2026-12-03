@@ -1,4 +1,10 @@
-const API_URL = "http://localhost:8000"
+/**
+ * Endereco do backend.
+ * - No computador: http://localhost:8000 (padrao).
+ * - Online: vem da variavel NEXT_PUBLIC_API_URL, configurada no Vercel
+ *   (ex.: https://ler-api.onrender.com). A barra do final, se houver, e removida.
+ */
+const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/+$/, "")
 
 // ===================== Tipos =====================
 

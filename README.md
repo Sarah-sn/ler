@@ -129,6 +129,28 @@ Para desligar os servidores, aperte **Ctrl + C** em cada janela.
 
 ---
 
+## 🌐 Publicar online (Render + Vercel)
+
+O GitHub guarda o código; o site roda em dois serviços gratuitos ligados a este repositório:
+
+**1. Backend no [Render](https://render.com)** (New → Web Service → este repositório)
+- Root Directory: `backend`
+- Build Command: `pip install -r requirements.txt`
+- Start Command: `uvicorn main:app --host 0.0.0.0 --port $PORT`
+- Variáveis de ambiente:
+  - `ADMIN_EMAIL` = e-mail da administradora
+  - `FRONTEND_URL` = endereço do site no Vercel (ex.: `https://ler-xyz.vercel.app`)
+
+**2. Frontend no [Vercel](https://vercel.com)** (Add New → Project → este repositório)
+- Root Directory: `frontend`
+- Variável de ambiente: `NEXT_PUBLIC_API_URL` = endereço do backend no Render (ex.: `https://ler-api.onrender.com`)
+
+> Sem essas variáveis, o projeto usa `localhost` e funciona normalmente no computador.
+
+⚠️ No plano grátis do Render o disco é temporário: o banco `ler.db` e as fotos são apagados quando o serviço reinicia, e ele "dorme" após 15 minutos sem visitas. Serve para demonstração; para uso real, o ideal é trocar para PostgreSQL.
+
+---
+
 ## 🔒 Privacidade e segurança
 - As senhas nunca são guardadas como foram digitadas, só criptografadas (bcrypt).
 - Só a administradora consegue cadastrar, editar ou apagar livros e frases. O backend confere isso em toda requisição, não só a tela.
