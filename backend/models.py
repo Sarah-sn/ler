@@ -174,3 +174,26 @@ class ComentarioResposta(SQLModel):
 class CurtidaResposta(SQLModel):
     curtido: bool
     curtidas: int
+
+
+# ===================== FRASES MARCANTES =====================
+
+# Cada livro pode ter varias frases marcantes, cadastradas pela administradora (RF06)
+class Frase(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    livro_id: int = Field(foreign_key="livro.id", index=True)
+    texto: str
+    referencia: str = ""  # opcional: quem disse, capitulo ou pagina
+    criada_em: datetime = Field(default_factory=agora)
+
+
+class FraseCriar(SQLModel):
+    texto: str = Field(min_length=1, max_length=600)
+    referencia: str = Field(default="", max_length=120)
+
+
+class FraseResposta(SQLModel):
+    id: int
+    livro_id: int
+    texto: str
+    referencia: str

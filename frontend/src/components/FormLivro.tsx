@@ -2,16 +2,25 @@
 
 import { useRouter } from "next/navigation"
 import { useState, type FormEvent } from "react"
-import { criarLivro, ErroApi, type NovoLivro } from "@/services/api"
+import { criarLivro, editarLivro, ErroApi, type Livro, type NovoLivro } from "@/services/api"
 import { CapaLivro } from "./CapaLivro"
 import { pegarSessao } from "@/services/sessao"
 import styles from "./FormLivro.module.css"
 
 const vazio: NovoLivro = { titulo: "", autora: "", genero: "", sinopse: "", capa_url: "" }
 
-export function FormLivro() {
+/**
+ * Formulario de livro. Sem "livro": cadastra um novo.
+ * Com "livro": vem preenchido e salva as alteracoes desse livro (editar).
+ */
+export function FormLivro({ livro }: { livro?: Livro } = {}) {
   const router = useRouter()
-  const [dados, setDados] = useState<NovoLivro>(vazio)
+  const editando = Boolean(livro)
+  const [dados, setDados] = useState<NovoLivro>(
+    livro
+      ? { titulo: livro.titulo, autora: livro.autora, genero: livro.genero, sinopse: livro.sinopse, capa_url: livro.capa_url }
+      : vazio,
+  )
   const [erro, setErro] = useState("")
   const [sucesso, setSucesso] = useState("")
   const [enviando, setEnviando] = useState(false)
@@ -33,25 +42,29 @@ export function FormLivro() {
 
     const sessao = pegarSessao()
     if (!sessao) {
-      setErro("Entre como administradora para cadastrar livros.")
+      setErro("Entre como administradora para salvar livros.")
       return
     }
 
     setEnviando(true)
     try {
-      const livro = await criarLivro(
-        {
-          titulo: dados.titulo.trim(),
-          autora: dados.autora.trim(),
-          genero: dados.genero.trim(),
-          sinopse: dados.sinopse.trim(),
-          capa_url: dados.capa_url.trim(),
-        },
-        sessao.token,
-      )
-      setDados(vazio)
-      setSucesso(`"${livro.titulo}" foi cadastrado no catálogo!`)
-      router.refresh() // atualiza a lista de livros da pagina
+      const limpos: NovoLivro = {
+        titulo: dados.titulo.trim(),
+        autora: dados.autora.trim(),
+        genero: dados.genero.trim(),
+        sinopse: dados.sinopse.trim(),
+        capa_url: dados.capa_url.trim(),
+      }
+      if (livro) {
+        const salvo = await editarLivro(livro.id, limpos, sessao.token)
+        setDados(limpos)
+        setSucesso(`Alterações de "${salvo.titulo}" salvas!`)
+      } else {
+        const novo = await criarLivro(limpos, sessao.token)
+        setDados(vazio)
+        setSucesso(`"${novo.titulo}" foi cadastrado no catálogo!`)
+      }
+      router.refresh() // atualiza os dados da pagina
     } catch (e) {
       setErro(e instanceof ErroApi ? e.message : "Não foi possível salvar. Verifique se o backend está ligado.")
     } finally {
@@ -61,7 +74,7 @@ export function FormLivro() {
 
   return (
     <form onSubmit={enviar} className={styles.form} noValidate>
-      <h2 className={styles.titulo}>Cadastrar livro</h2>
+      <h2 className={styles.titulo}>{editando ? "Dados do livro" : "Cadastrar livro"}</h2>
 
       <label className={styles.campo}>
         <span>Título *</span>
@@ -89,7 +102,7 @@ export function FormLivro() {
           value={dados.sinopse}
           onChange={(e) => mudar("sinopse", e.target.value)}
           maxLength={2000}
-          rows={5}
+          rows={editando ? 8 : 5}
         />
       </label>
 
@@ -129,7 +142,7 @@ export function FormLivro() {
       )}
 
       <button type="submit" className={styles.botao} disabled={enviando}>
-        {enviando ? "Salvando..." : "Cadastrar livro"}
+        {enviando ? "Salvando..." : editando ? "Salvar alterações" : "Cadastrar livro"}
       </button>
     </form>
   )

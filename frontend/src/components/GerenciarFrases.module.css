@@ -1,0 +1,140 @@
+.secao {
+  margin-top: 2rem;
+}
+
+.titulo {
+  font-family: var(--fonte-titulo);
+  font-size: 1.6rem;
+}
+
+.vazio {
+  padding: 1rem;
+  background: var(--fundo-faixa);
+  border-radius: 10px;
+}
+
+.lista {
+  list-style: none;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.item {
+  padding: 1rem;
+  background: white;
+  border: 1px solid var(--lilas);
+  border-left: 5px solid var(--turquesa-escuro);
+  border-radius: 10px;
+}
+
+.frase {
+  margin: 0;
+  font-family: var(--fonte-post);
+  font-size: 1.1rem;
+  font-style: italic;
+  white-space: pre-line;
+}
+
+.referencia {
+  margin: 0.4rem 0 0;
+  font-weight: 600;
+}
+
+.acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.formNova,
+.formEditar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.formNova {
+  padding: 1.25rem;
+  background: white;
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+}
+
+.tituloForm {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1.3rem;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-weight: 600;
+}
+
+.campo input,
+.campo textarea {
+  font: inherit;
+  font-weight: 400;
+  padding: 0.6rem 0.75rem;
+  border: 1.5px solid var(--lilas);
+  border-radius: 8px;
+  background: var(--fundo-faixa);
+  color: var(--texto);
+}
+
+.campo textarea {
+  resize: vertical;
+}
+
+.erro {
+  margin: 0;
+  color: #8a2d57;
+  font-weight: 600;
+}
+
+.botao,
+.botaoContorno,
+.botaoApagar,
+.botaoTexto {
+  min-height: 38px;
+  padding: 0 1rem;
+  border-radius: 999px;
+  font-family: var(--fonte-interface);
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.botao {
+  align-self: flex-start;
+  border: 0;
+  background: var(--lilas);
+  color: var(--texto);
+  font-weight: 700;
+}
+
+.botaoContorno {
+  border: 1.5px solid var(--turquesa-escuro);
+  background: white;
+  color: var(--turquesa-escuro);
+  font-weight: 600;
+}
+
+.botaoApagar {
+  border: 1.5px solid #8a2d57;
+  background: white;
+  color: #8a2d57;
+  font-weight: 600;
+}
+
+.botaoTexto {
+  border: 0;
+  background: transparent;
+  color: var(--texto);
+  text-decoration: underline;
+}

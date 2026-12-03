@@ -1,0 +1,91 @@
+.ceu {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  pointer-events: none; /* nao atrapalha os cliques */
+}
+
+.estrela {
+  position: absolute;
+  top: -3rem;
+  text-shadow: 0 0 6px rgb(255 255 255 / 0.9);
+  opacity: 0;
+  animation-name: cair;
+  animation-timing-function: cubic-bezier(0.35, 0.1, 0.6, 1);
+  animation-fill-mode: forwards;
+}
+
+@keyframes cair {
+  0% {
+    opacity: 0;
+    transform: translateY(0) rotate(0);
+  }
+  10% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(105vh) rotate(var(--giro));
+  }
+}
+
+.mensagem {
+  position: fixed;
+  top: 1.5rem;
+  left: 50%;
+  z-index: 101;
+  margin: 0;
+  padding: 0.75rem 1.5rem;
+  transform: translateX(-50%);
+  border: 2px solid var(--turquesa-escuro);
+  border-radius: 999px;
+  background: var(--fundo-faixa);
+  color: var(--rosa-logo);
+  font-family: var(--fonte-titulo);
+  font-size: 1.25rem;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 6px 16px rgb(46 31 51 / 0.3);
+  pointer-events: none;
+  animation: aparecer 4.5s ease forwards;
+}
+
+@keyframes aparecer {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -1rem) scale(0.9);
+  }
+  10%,
+  85% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -0.5rem);
+  }
+}
+
+@media (max-width: 480px) {
+  .mensagem {
+    font-size: 1rem;
+    white-space: normal;
+    text-align: center;
+    width: 85vw;
+  }
+}
+
+/* Quem pediu ao sistema "menos movimento" (enjoo, labirintite) ve so a mensagem */
+@media (prefers-reduced-motion: reduce) {
+  .ceu {
+    display: none;
+  }
+  .mensagem {
+    animation: none;
+    opacity: 1;
+  }
+}

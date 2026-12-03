@@ -22,6 +22,18 @@ export type NovoLivro = {
   capa_url: string
 }
 
+export type Frase = {
+  id: number
+  livro_id: number
+  texto: string
+  referencia: string // quem disse, capitulo ou pagina ("" = sem referencia)
+}
+
+export type NovaFrase = {
+  texto: string
+  referencia: string
+}
+
 export type Post = {
   id: number
   autora: string
@@ -134,8 +146,35 @@ export function criarLivro(dados: NovoLivro, token: string): Promise<Livro> {
   return pedir("/livros", { method: "POST", headers: cabecalhos(token), body: JSON.stringify(dados) })
 }
 
+/** Troca os dados de um livro que ja esta no catalogo (so administradora). */
+export function editarLivro(id: number, dados: NovoLivro, token: string): Promise<Livro> {
+  return pedir(`/livros/${id}`, { method: "PUT", headers: cabecalhos(token), body: JSON.stringify(dados) })
+}
+
 export function apagarLivro(id: number, token: string): Promise<void> {
   return pedir(`/livros/${id}`, { method: "DELETE", headers: cabecalhos(token) })
+}
+
+// ===================== Frases marcantes =====================
+
+export function buscarFrases(livroId: number): Promise<Frase[]> {
+  return pedir(`/livros/${livroId}/frases`)
+}
+
+export function criarFrase(livroId: number, dados: NovaFrase, token: string): Promise<Frase> {
+  return pedir(`/livros/${livroId}/frases`, { method: "POST", headers: cabecalhos(token), body: JSON.stringify(dados) })
+}
+
+export function editarFrase(livroId: number, fraseId: number, dados: NovaFrase, token: string): Promise<Frase> {
+  return pedir(`/livros/${livroId}/frases/${fraseId}`, {
+    method: "PUT",
+    headers: cabecalhos(token),
+    body: JSON.stringify(dados),
+  })
+}
+
+export function apagarFrase(livroId: number, fraseId: number, token: string): Promise<void> {
+  return pedir(`/livros/${livroId}/frases/${fraseId}`, { method: "DELETE", headers: cabecalhos(token) })
 }
 
 // ===================== Posts =====================

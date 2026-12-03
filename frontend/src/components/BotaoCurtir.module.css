@@ -1,4 +1,5 @@
 .botao {
+  position: relative; /* os coracoes que sobem partem daqui */
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
@@ -24,4 +25,57 @@
 
 .curtido {
   font-weight: 700;
+}
+
+/* Coracao do botao "pulsa" quando a leitora curte */
+.pulsar {
+  display: inline-block;
+  animation: pulsar 0.45s ease;
+}
+
+@keyframes pulsar {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.5);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Coracoes que sobem e somem */
+.coracao {
+  position: absolute;
+  left: 0.6rem;
+  bottom: 60%;
+  pointer-events: none;
+  opacity: 0;
+  animation: subir 1.1s ease-out forwards;
+}
+
+@keyframes subir {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.5);
+  }
+  15% {
+    opacity: 1;
+    transform: translate(calc(var(--x) * 0.3), -10px) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--x), -80px) scale(0.9);
+  }
+}
+
+/* Menos movimento: sem coracoes voando, so o coracao do botao muda de cor */
+@media (prefers-reduced-motion: reduce) {
+  .coracao {
+    display: none;
+  }
+  .pulsar {
+    animation: none;
+  }
 }

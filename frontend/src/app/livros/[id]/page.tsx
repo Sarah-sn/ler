@@ -1,9 +1,10 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { CapaLivro } from "@/components/CapaLivro"
+import { BotaoEditarLivro } from "@/components/BotaoEditarLivro"
 import { CardPost } from "@/components/CardPost"
 import { Estrelas } from "@/components/Estrelas"
-import { buscarLivro, buscarPosts } from "@/services/api"
+import { buscarFrases, buscarLivro, buscarPosts } from "@/services/api"
 import styles from "./livro.module.css"
 
 export default async function Livro({ params }: { params: Promise<{ id: string }> }) {
@@ -13,7 +14,7 @@ export default async function Livro({ params }: { params: Promise<{ id: string }
   // Se o livro nao existe, mostra a pagina "nao encontrada"
   if (!livro) notFound()
 
-  const posts = await buscarPosts(livro.id)
+  const [posts, frases] = await Promise.all([buscarPosts(livro.id), buscarFrases(livro.id)])
 
   return (
     <main>
@@ -41,8 +42,28 @@ export default async function Livro({ params }: { params: Promise<{ id: string }
 
           <h2 className={styles.subtitulo}>Sinopse</h2>
           <p className={styles.sinopse}>{livro.sinopse || "Sinopse ainda não cadastrada."}</p>
+
+          <BotaoEditarLivro id={livro.id} />
         </div>
       </article>
+
+      {frases.length > 0 && (
+        <section className={styles.frases} aria-labelledby="titulo-frases">
+          <h2 id="titulo-frases" className={styles.tituloPosts}>
+            Frases marcantes
+          </h2>
+          <ul>
+            {frases.map((frase) => (
+              <li key={frase.id}>
+                <figure className={styles.frase}>
+                  <blockquote>“{frase.texto}”</blockquote>
+                  {frase.referencia && <figcaption>— {frase.referencia}</figcaption>}
+                </figure>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section className={styles.posts}>
         <h2 className={styles.tituloPosts}>O que as leitoras acharam</h2>

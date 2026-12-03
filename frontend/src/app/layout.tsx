@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { BarraLateral } from "@/components/BarraLateral"
 import { BotaoPostar } from "@/components/BotaoPostar"
+import { ChuvaDeEstrelas } from "@/components/ChuvaDeEstrelas"
 import "@fontsource/cormorant-garamond/600.css"
 import "@fontsource/josefin-slab/400.css"
 import "@fontsource/josefin-slab/400-italic.css"
@@ -24,6 +25,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </div>
         </div>
         <BotaoPostar />
+        <ChuvaDeEstrelas />
       </body>
     </html>
   )

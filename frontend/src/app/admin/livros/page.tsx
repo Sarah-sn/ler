@@ -12,7 +12,7 @@ export default async function AdminLivros() {
     <main>
       <h1 className={styles.titulo}>Livros do catálogo</h1>
 
-      {/* So a administradora logada ve o formulario e os botoes de apagar */}
+      {/* So a administradora logada ve o formulario e os botoes de editar e apagar */}
       <AreaAdmin>
         <FormLivro />
 
@@ -33,7 +33,12 @@ export default async function AdminLivros() {
                       {livro.genero && ` · ${livro.genero}`}
                     </span>
                   </div>
-                  <BotaoApagarLivro id={livro.id} titulo={livro.titulo} />
+                  <div className={styles.botoes}>
+                    <Link href={`/admin/livros/${livro.id}`} className={styles.editar}>
+                      ✏️ Editar<span className="visually-hidden"> {livro.titulo}</span>
+                    </Link>
+                    <BotaoApagarLivro id={livro.id} titulo={livro.titulo} />
+                  </div>
                 </li>
               ))}
             </ul>

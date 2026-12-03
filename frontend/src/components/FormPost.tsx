@@ -3,7 +3,8 @@
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useEffect, useState, type FormEvent } from "react"
-import { buscarLivros, criarPost, ErroApi, type Livro } from "@/services/api"
+import { buscarLivros, buscarPosts, criarPost, ErroApi, type Livro } from "@/services/api"
+import { soltarEstrelas } from "@/services/animacoes"
 import { limparSessao, useSessao } from "@/services/sessao"
 import { Pergaminho } from "./Pergaminho"
 import { SeletorEstrelas } from "./SeletorEstrelas"
@@ -59,6 +60,12 @@ export function FormPost({ aoPublicar }: { aoPublicar?: () => void } = {}) {
     setEnviando(true)
     try {
       await criarPost({ livro_id: Number(livroId), nota, texto: texto.trim(), spoiler }, sessao.token)
+      // Se este e o unico post dela, e o primeiro: chuva de estrelas!
+      buscarPosts(undefined, sessao.usuaria.nome_usuario)
+        .then((meusPosts) => {
+          if (meusPosts.length === 1) soltarEstrelas()
+        })
+        .catch(() => {}) // a animacao e so um enfeite: se falhar, nada acontece
       if (aoPublicar) {
         setLivroId("")
         setNota(0)

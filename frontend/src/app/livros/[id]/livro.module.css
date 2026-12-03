@@ -84,3 +84,60 @@
   background: var(--fundo-faixa);
   border-radius: 12px;
 }
+
+/* ----- Frases marcantes ----- */
+.frases {
+  margin-top: 2.5rem;
+}
+
+.frases ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 900px) {
+  .frases ul {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.frase {
+  position: relative;
+  height: 100%;
+  margin: 0;
+  padding: 1.25rem 1.5rem 1rem 3rem;
+  background: var(--fundo-faixa);
+  border: 1px solid var(--lilas);
+  border-left: 5px solid var(--turquesa-escuro);
+  border-radius: 12px;
+  font-family: var(--fonte-post);
+  box-sizing: border-box;
+}
+
+/* Aspas grandes decorativas */
+.frase::before {
+  content: "❝";
+  position: absolute;
+  left: 0.8rem;
+  top: 0.6rem;
+  font-size: 1.8rem;
+  color: var(--rosa-logo);
+}
+
+.frase blockquote {
+  margin: 0;
+  font-size: 1.15rem;
+  font-style: italic;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
+.frase figcaption {
+  margin-top: 0.5rem;
+  text-align: right;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
