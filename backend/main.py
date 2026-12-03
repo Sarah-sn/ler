@@ -6,14 +6,12 @@ import os  # noqa: E402
 
 from fastapi import FastAPI  # noqa: E402
 from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
-from fastapi.staticfiles import StaticFiles  # noqa: E402
 
 import models  # noqa: E402, F401  registra as tabelas
 from database import criar_tabelas  # noqa: E402
 from routers import auth, comentarios, livros, perfis, posts  # noqa: E402
-from routers.perfis import PASTA_UPLOADS  # noqa: E402
 
-criar_tabelas()  # cria o arquivo ler.db e as tabelas que ainda nao existem
+criar_tabelas()  # cria as tabelas que ainda nao existem (no SQLite ou no PostgreSQL)
 
 app = FastAPI(title="LER API")
 
@@ -38,9 +36,7 @@ app.include_router(livros.router)  # /livros
 app.include_router(posts.router)  # /posts
 app.include_router(comentarios.router)  # /posts/{id}/comentarios e /comentarios/{id}/curtir
 app.include_router(perfis.router)  # /perfis/{nome}, /perfis/eu, /perfis/eu/foto
-
-# Deixa as fotos enviadas acessiveis no navegador: http://localhost:8000/uploads/fotos/arquivo.jpg
-app.mount("/uploads", StaticFiles(directory=PASTA_UPLOADS), name="uploads")
+app.include_router(perfis.router_fotos)  # /uploads/fotos/{nome}: entrega as fotos guardadas no banco
 
 
 @app.get("/")

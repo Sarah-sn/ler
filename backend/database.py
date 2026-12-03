@@ -1,12 +1,38 @@
+import os
 from collections.abc import Generator
 
 from sqlalchemy import inspect, text
 from sqlmodel import Session, SQLModel, create_engine
 
-URL_BANCO = "sqlite:///ler.db"
 
-# check_same_thread=False: permite que o FastAPI use o SQLite em varias requisicoes
-engine = create_engine(URL_BANCO, connect_args={"check_same_thread": False})
+def endereco_do_banco() -> str:
+    """Qual banco usar.
+    - Online: PostgreSQL, pelo endereco da variavel DATABASE_URL (ex.: banco gratis do Neon).
+      O disco do Render gratis e apagado quando o servidor dorme, entao o banco precisa ficar fora dele.
+    - No computador (sem DATABASE_URL): o arquivo SQLite ler.db, como antes.
+    """
+    url = os.getenv("DATABASE_URL", "").strip()
+    if not url:
+        return "sqlite:///ler.db"
+    # Diz ao SQLAlchemy para usar o driver psycopg (versao 3)
+    for prefixo in ("postgres://", "postgresql://"):
+        if url.startswith(prefixo):
+            return "postgresql+psycopg://" + url[len(prefixo):]
+    return url
+
+
+URL_BANCO = endereco_do_banco()
+USANDO_SQLITE = URL_BANCO.startswith("sqlite")
+
+if USANDO_SQLITE:
+    # check_same_thread=False: permite que o FastAPI use o SQLite em varias requisicoes
+    engine = create_engine(URL_BANCO, connect_args={"check_same_thread": False})
+else:
+    # pool_pre_ping: testa a conexao antes de usar (o Neon "dorme" e derruba conexoes paradas)
+    # timezone=utc: as datas saem sempre em UTC, como no SQLite
+    engine = create_engine(
+        URL_BANCO, pool_pre_ping=True, pool_recycle=300, connect_args={"options": "-c timezone=utc"}
+    )
 
 
 def migrar():
@@ -29,6 +55,7 @@ def migrar():
 def criar_tabelas():
     SQLModel.metadata.create_all(engine)
     migrar()
+    print(f"[BANCO] usando {'SQLite (ler.db)' if USANDO_SQLITE else 'PostgreSQL (DATABASE_URL)'}")
 
 
 def pegar_sessao() -> Generator[Session, None, None]:

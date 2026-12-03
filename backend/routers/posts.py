@@ -43,6 +43,12 @@ def recalcular_media(livro: Livro, sessao: Session) -> None:
 def apagar_post_completo(post: Post, sessao: Session) -> None:
     """Apaga o post junto com as curtidas e os comentarios dele (RN14)."""
     comentarios = sessao.exec(select(Comentario).where(Comentario.post_id == post.id)).all()
+    # Primeiro desfaz as ligacoes "resposta -> comentario original": o PostgreSQL
+    # nao deixa apagar um comentario enquanto uma resposta ainda aponta para ele.
+    for comentario in comentarios:
+        comentario.responde_a = None
+        sessao.add(comentario)
+    sessao.flush()
     for comentario in comentarios:
         for curtida in sessao.exec(select(CurtidaComentario).where(CurtidaComentario.comentario_id == comentario.id)):
             sessao.delete(curtida)

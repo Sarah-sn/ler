@@ -2,20 +2,21 @@ import secrets
 from datetime import timezone
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, HTTPException, Response, UploadFile
 from sqlmodel import Session, func, select
 
 from database import pegar_sessao
-from models import BioDados, PerfilResposta, Post, Usuaria
+from models import BioDados, FotoPerfil, PerfilResposta, Post, Usuaria
 from routers.auth import usuaria_logada
 from routers.posts import url_foto
 
 router = APIRouter(prefix="/perfis", tags=["perfis"])
+router_fotos = APIRouter(tags=["perfis"])
 
-# Pasta onde as fotos de perfil ficam guardadas (backend/uploads/fotos)
-PASTA_UPLOADS = Path(__file__).resolve().parent.parent / "uploads"
-PASTA_FOTOS = PASTA_UPLOADS / "fotos"
-PASTA_FOTOS.mkdir(parents=True, exist_ok=True)
+# Pasta antiga das fotos. Agora as fotos ficam no banco; a pasta so e lida
+# para nao perder fotos enviadas antes desta versao (no computador).
+PASTA_FOTOS = Path(__file__).resolve().parent.parent / "uploads" / "fotos"
+TIPOS = {"jpg": "image/jpeg", "png": "image/png", "webp": "image/webp"}
 
 TAMANHO_MAXIMO = 2 * 1024 * 1024  # 2 MB
 
@@ -47,9 +48,12 @@ def montar_perfil(usuaria: Usuaria, sessao: Session) -> PerfilResposta:
     )
 
 
-def apagar_foto_antiga(usuaria: Usuaria) -> None:
+def apagar_foto_antiga(usuaria: Usuaria, sessao: Session) -> None:
     if usuaria.foto:
-        (PASTA_FOTOS / usuaria.foto).unlink(missing_ok=True)
+        foto = sessao.get(FotoPerfil, usuaria.id)
+        if foto:
+            sessao.delete(foto)
+        (PASTA_FOTOS / usuaria.foto).unlink(missing_ok=True)  # versao antiga, em pasta
         usuaria.foto = ""
 
 
@@ -86,10 +90,11 @@ async def enviar_foto(
     if not extensao:
         raise HTTPException(status_code=422, detail="Envie uma imagem JPG, PNG ou WEBP.")
 
-    apagar_foto_antiga(usuaria)
-    # Nome aleatorio: evita que um arquivo substitua outro e que o navegador mostre a foto velha
+    apagar_foto_antiga(usuaria, sessao)
+    sessao.flush()  # apaga a foto antiga antes de gravar a nova
+    # Nome aleatorio: faz o navegador buscar a foto nova (e nao mostrar a antiga guardada)
     nome = f"{usuaria.id}_{secrets.token_hex(8)}.{extensao}"
-    (PASTA_FOTOS / nome).write_bytes(conteudo)
+    sessao.add(FotoPerfil(usuaria_id=usuaria.id, nome=nome, tipo=TIPOS[extensao], conteudo=conteudo))
     usuaria.foto = nome
     sessao.add(usuaria)
     sessao.commit()
@@ -99,8 +104,25 @@ async def enviar_foto(
 
 @router.delete("/eu/foto")
 def remover_foto(usuaria: Usuaria = Depends(usuaria_logada), sessao: Session = Depends(pegar_sessao)) -> PerfilResposta:
-    apagar_foto_antiga(usuaria)
+    apagar_foto_antiga(usuaria, sessao)
     sessao.add(usuaria)
     sessao.commit()
     sessao.refresh(usuaria)
     return montar_perfil(usuaria, sessao)
+
+
+@router_fotos.get("/uploads/fotos/{nome}")
+def ver_foto(nome: str, sessao: Session = Depends(pegar_sessao)) -> Response:
+    """Entrega a imagem da foto de perfil (o endereco continua o mesmo de antes)."""
+    usuaria_id = nome.split("_", 1)[0]
+    if usuaria_id.isdigit():
+        foto = sessao.get(FotoPerfil, int(usuaria_id))
+        if foto and foto.nome == nome:
+            # O nome muda a cada foto nova, entao o navegador pode guardar a imagem por muito tempo
+            return Response(foto.conteudo, media_type=foto.tipo, headers={"Cache-Control": "public, max-age=31536000"})
+    # Fotos de antes desta versao, que ficaram na pasta (so no computador)
+    arquivo = PASTA_FOTOS / Path(nome).name
+    extensao = arquivo.suffix.lstrip(".")
+    if arquivo.is_file() and extensao in TIPOS:
+        return Response(arquivo.read_bytes(), media_type=TIPOS[extensao])
+    raise HTTPException(status_code=404, detail="Foto não encontrada")

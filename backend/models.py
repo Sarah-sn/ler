@@ -218,3 +218,14 @@ class EsqueciDados(SQLModel):
 class RedefinirDados(SQLModel):
     codigo: str = Field(min_length=10, max_length=200)
     senha: str = Field(max_length=200)
+
+
+# ===================== FOTO DE PERFIL =====================
+
+# A foto fica DENTRO do banco (e nao numa pasta), para nao sumir quando o
+# servidor gratis do Render reinicia. Uma foto por leitora, ate 2 MB.
+class FotoPerfil(SQLModel, table=True):
+    usuaria_id: int = Field(foreign_key="usuaria.id", primary_key=True)
+    nome: str  # mesmo nome guardado em usuaria.foto (ex.: 3_ab12cd34.jpg)
+    tipo: str  # image/jpeg, image/png ou image/webp
+    conteudo: bytes  # os bytes da imagem
