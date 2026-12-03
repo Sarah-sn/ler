@@ -1,0 +1,86 @@
+.livro {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 1.25rem;
+  background: var(--fundo-faixa);
+  border: 1px solid var(--borda);
+  border-radius: 16px;
+}
+
+@media (min-width: 640px) {
+  .livro {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+}
+
+.capa {
+  flex-shrink: 0;
+  width: 180px !important; /* a capa da pagina do livro e maior que a do catalogo */
+}
+
+.info {
+  flex: 1;
+  font-family: var(--fonte-post);
+}
+
+.titulo {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 2.2rem;
+  line-height: 1.1;
+}
+
+.autora {
+  margin: 0.4rem 0 0;
+  font-size: 1.1rem;
+}
+
+.genero {
+  display: inline-block;
+  margin: 0.6rem 0 0;
+  padding: 0.15rem 0.7rem;
+  border-radius: 999px;
+  background: var(--lilas);
+  font-family: var(--fonte-interface);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.media {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  font-family: var(--fonte-interface);
+}
+
+.subtitulo {
+  margin: 1.5rem 0 0.4rem;
+  font-family: var(--fonte-titulo);
+  font-size: 1.4rem;
+}
+
+.sinopse {
+  margin: 0;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+.posts {
+  margin-top: 2.5rem;
+}
+
+.tituloPosts {
+  font-family: var(--fonte-titulo);
+  font-size: 1.8rem;
+  text-align: center;
+}
+
+.semPosts {
+  text-align: center;
+  padding: 1.5rem;
+  background: var(--fundo-faixa);
+  border-radius: 12px;
+}

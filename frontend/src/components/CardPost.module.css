@@ -1,0 +1,94 @@
+.card {
+  margin: 0 auto 2.5rem;
+  max-width: 560px;
+  padding: 1rem 1.25rem 0.75rem;
+  background: var(--fundo-card);
+  border: 1px solid var(--borda);
+  border-radius: 16px;
+  box-shadow: 0 4px 8px rgb(46 31 51 / 0.35);
+  font-family: var(--fonte-post);
+}
+
+.cabecalho {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.linkAutora {
+  color: inherit;
+  text-decoration: none;
+}
+
+.linkAutora:hover {
+  text-decoration: underline;
+}
+
+.autora {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 400;
+}
+
+.tempo {
+  font-size: 0.85rem;
+}
+
+.aviso {
+  margin: 0.2rem 0 0;
+  font-style: italic;
+  font-size: 0.9rem;
+}
+
+.livro {
+  margin: 1.25rem 0 0.75rem;
+  font-weight: 600;
+  font-size: 0.85rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.texto {
+  margin: 0;
+  line-height: 1.6;
+  font-size: 0.95rem;
+  white-space: pre-line;
+}
+
+.botaoSpoiler {
+  font-family: var(--fonte-interface);
+  padding: 0.5rem 1rem;
+  border: 1px dashed var(--borda);
+  border-radius: 8px;
+  background: var(--fundo-faixa);
+  color: var(--texto);
+  cursor: pointer;
+}
+
+.acoes {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.acao {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 36px;
+  padding: 0 0.6rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--texto);
+  font-family: var(--fonte-interface);
+  font-size: 0.95rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.acao:hover {
+  background: rgb(255 255 255 / 0.3);
+}

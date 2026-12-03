@@ -1,0 +1,15 @@
+.titulo {
+  max-width: 560px;
+  margin: 0 auto 1rem;
+  font-family: var(--fonte-titulo);
+  font-size: 1.6rem;
+}
+
+.vazio {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 1rem;
+  background: var(--fundo-faixa);
+  border-radius: 12px;
+  text-align: center;
+}

@@ -1,0 +1,21 @@
+# Dependencias (cada pessoa instala com npm install / pip install)
+node_modules/
+.venv/
+venv/
+__pycache__/
+
+# Arquivos gerados pelo Next.js
+.next/
+out/
+
+# Banco de dados e uploads (dados locais, nao vao para o GitHub)
+*.db
+uploads/
+
+# Segredos - NUNCA enviar
+.env
+.env.*
+
+# Lixo do sistema
+.DS_Store
+Thumbs.db

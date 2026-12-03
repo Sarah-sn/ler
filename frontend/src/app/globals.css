@@ -1,0 +1,66 @@
+@import "../styles/tokens.css";
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--fonte-interface);
+  color: var(--texto);
+  background: var(--fundo-pagina);
+}
+
+a {
+  color: var(--turquesa-escuro);
+}
+
+:focus-visible {
+  outline: 3px solid var(--turquesa-escuro);
+  outline-offset: 2px;
+}
+
+/* Estrutura: barra lateral + conteudo */
+.app {
+  min-height: 100vh;
+}
+
+.conteudo {
+  padding: 1rem 1rem 6rem; /* espaco embaixo para a barra do celular */
+}
+
+.faixa {
+  max-width: 820px;
+  margin: 0 auto 2rem;
+  padding: 0.9rem 1rem;
+  background: var(--fundo-faixa);
+  text-align: center;
+  font-size: 0.95rem;
+}
+
+main {
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+/* Computador: barra lateral fixa a esquerda */
+@media (min-width: 768px) {
+  .app {
+    display: grid;
+    grid-template-columns: 230px 1fr;
+  }
+
+  .conteudo {
+    padding: 0.75rem 1.5rem 2rem;
+  }
+}
+
+/* Esconde visualmente, mas mantem para leitores de tela */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}

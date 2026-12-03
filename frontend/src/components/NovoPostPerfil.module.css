@@ -1,0 +1,41 @@
+.caixa {
+  max-width: 640px;
+  margin: 0 auto 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.botao {
+  width: 100%;
+  max-width: 560px;
+  min-height: 52px;
+  border: 2px dashed var(--turquesa-escuro);
+  border-radius: 16px;
+  background: rgb(255 255 255 / 0.55);
+  color: var(--turquesa-escuro);
+  font-family: var(--fonte-titulo);
+  font-size: 1.3rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.botao:hover {
+  background: white;
+}
+
+.fechar {
+  border: 0;
+  background: transparent;
+  color: var(--texto);
+  font-family: var(--fonte-interface);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.sucesso {
+  margin: 0;
+  font-weight: 700;
+  color: var(--turquesa-escuro);
+}

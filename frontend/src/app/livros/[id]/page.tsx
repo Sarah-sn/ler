@@ -1,0 +1,59 @@
+import Link from "next/link"
+import { notFound } from "next/navigation"
+import { CapaLivro } from "@/components/CapaLivro"
+import { CardPost } from "@/components/CardPost"
+import { Estrelas } from "@/components/Estrelas"
+import { buscarLivro, buscarPosts } from "@/services/api"
+import styles from "./livro.module.css"
+
+export default async function Livro({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
+  const livro = await buscarLivro(id)
+
+  // Se o livro nao existe, mostra a pagina "nao encontrada"
+  if (!livro) notFound()
+
+  const posts = await buscarPosts(livro.id)
+
+  return (
+    <main>
+      <article className={styles.livro}>
+        <CapaLivro titulo={livro.titulo} capaUrl={livro.capa_url} className={styles.capa} />
+
+        <div className={styles.info}>
+          <h1 className={styles.titulo}>{livro.titulo}</h1>
+          <p className={styles.autora}>{livro.autora}</p>
+          {livro.genero && <p className={styles.genero}>{livro.genero}</p>}
+
+          <div className={styles.media}>
+            {livro.total_leitoras > 0 ? (
+              <>
+                <Estrelas nota={Math.round(livro.media)} />
+                <span>
+                  {livro.media.toFixed(1).replace(".", ",")} ({livro.total_leitoras}{" "}
+                  {livro.total_leitoras === 1 ? "leitora" : "leitoras"})
+                </span>
+              </>
+            ) : (
+              <span>Ainda sem avaliações</span>
+            )}
+          </div>
+
+          <h2 className={styles.subtitulo}>Sinopse</h2>
+          <p className={styles.sinopse}>{livro.sinopse || "Sinopse ainda não cadastrada."}</p>
+        </div>
+      </article>
+
+      <section className={styles.posts}>
+        <h2 className={styles.tituloPosts}>O que as leitoras acharam</h2>
+        {posts.length === 0 ? (
+          <p className={styles.semPosts}>
+            Ninguém dissertou sobre este livro ainda. <Link href="/postar">Seja a primeira!</Link>
+          </p>
+        ) : (
+          posts.map((post) => <CardPost key={post.id} post={post} />)
+        )}
+      </section>
+    </main>
+  )
+}

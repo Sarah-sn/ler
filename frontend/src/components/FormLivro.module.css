@@ -1,0 +1,104 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem;
+  background: white;
+  border: 1px solid var(--borda);
+  border-radius: 16px;
+}
+
+.titulo {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1.6rem;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-weight: 600;
+}
+
+.campo input,
+.campo textarea {
+  font: inherit;
+  font-weight: 400;
+  padding: 0.6rem 0.75rem;
+  border: 1.5px solid var(--lilas);
+  border-radius: 8px;
+  background: var(--fundo-faixa);
+  color: var(--texto);
+}
+
+.campo textarea {
+  resize: vertical;
+}
+
+.erro {
+  margin: 0;
+  padding: 0.6rem 0.75rem;
+  border-left: 4px solid #8a2d57;
+  background: #fbe6ef;
+  color: #8a2d57;
+  font-weight: 600;
+}
+
+.sucesso {
+  margin: 0;
+  padding: 0.6rem 0.75rem;
+  border-left: 4px solid var(--turquesa-escuro);
+  background: #d9f8f5;
+  font-weight: 600;
+}
+
+.botao {
+  align-self: flex-start;
+  padding: 0.75rem 1.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--lilas);
+  color: var(--texto);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.botao:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.apagar {
+  padding: 0.4rem 0.9rem;
+  border: 1px solid #8a2d57;
+  border-radius: 999px;
+  background: #fbe6ef;
+  color: #8a2d57;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.linhaCapa {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.linhaCapa .campo {
+  flex: 1;
+}
+
+.previa {
+  width: 70px;
+  flex-shrink: 0;
+  font-size: 0.6rem;
+}
+
+.dica {
+  font-size: 0.8rem;
+  font-weight: 400;
+}

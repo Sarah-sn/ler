@@ -1,0 +1,22 @@
+.capa {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  border-radius: 10px;
+}
+
+.imagem {
+  object-fit: cover;
+  background: var(--fundo-faixa);
+}
+
+.ilustrativa {
+  padding: 1rem;
+  background: linear-gradient(160deg, var(--rosa), var(--lilas));
+  font-family: var(--fonte-titulo);
+  font-weight: 600;
+  font-size: 1.2rem;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}

@@ -1,0 +1,29 @@
+.erro {
+  text-align: center;
+  padding: 3rem 1rem;
+  font-family: var(--fonte-post);
+}
+
+.icone {
+  font-size: 3rem;
+  margin: 0;
+}
+
+.titulo {
+  font-family: var(--fonte-titulo);
+  font-size: 2rem;
+  margin: 0.5rem 0;
+}
+
+.botao {
+  margin-top: 1rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: 999px;
+  background: var(--fundo-faixa);
+  border: 1px solid var(--borda);
+  color: var(--texto);
+  font-family: var(--fonte-interface);
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+}

@@ -1,0 +1,27 @@
+.botao {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 36px;
+  padding: 0 0.6rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--texto);
+  font-family: var(--fonte-interface);
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+
+.botao:hover {
+  background: rgb(255 255 255 / 0.35);
+}
+
+.botao:active {
+  transform: scale(1.15);
+}
+
+.curtido {
+  font-weight: 700;
+}

@@ -1,0 +1,38 @@
+.titulo {
+  font-family: var(--fonte-titulo);
+  font-size: 2.2rem;
+  margin-top: 0;
+}
+
+.lista {
+  margin-top: 2rem;
+}
+
+.lista ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  background: white;
+  border: 1px solid var(--lilas);
+  border-radius: 10px;
+}
+
+.nome {
+  display: block;
+  font-weight: 700;
+}
+
+.detalhe {
+  font-size: 0.9rem;
+}

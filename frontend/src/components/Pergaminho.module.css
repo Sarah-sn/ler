@@ -1,0 +1,51 @@
+/* O papel do pergaminho, com as "rolas" de madeira em cima e embaixo */
+.pergaminho {
+  position: relative;
+  padding: 1.75rem 1.5rem;
+  background: linear-gradient(90deg, #f3e3c8, #fbf2e2 15%, #fbf2e2 85%, #f3e3c8);
+  border-left: 1px solid #d9c09a;
+  border-right: 1px solid #d9c09a;
+  box-shadow: 0 6px 14px rgb(46 31 51 / 0.25);
+}
+
+.pergaminho::before,
+.pergaminho::after {
+  content: "";
+  position: absolute;
+  left: -10px;
+  right: -10px;
+  height: 18px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #c9a57a, #8f6a45);
+  box-shadow: 0 2px 4px rgb(46 31 51 / 0.35);
+}
+
+.pergaminho::before {
+  top: -9px;
+}
+
+.pergaminho::after {
+  bottom: -9px;
+}
+
+.texto {
+  width: 100%;
+  min-height: 220px;
+  border: 0;
+  background: transparent;
+  resize: vertical;
+  font-family: var(--fonte-post);
+  font-size: 1.1rem;
+  line-height: 1.7;
+  color: var(--texto);
+}
+
+.texto::placeholder {
+  color: #7a5c4a;
+  font-style: italic;
+}
+
+.texto:focus-visible {
+  outline: 2px dashed var(--turquesa-escuro);
+  outline-offset: 6px;
+}

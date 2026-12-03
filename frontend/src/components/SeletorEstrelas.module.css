@@ -1,0 +1,44 @@
+.grupo {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.legenda {
+  font-weight: 600;
+  padding: 0;
+  margin-bottom: 0.25rem;
+}
+
+.estrelas {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.estrela {
+  font-size: 2rem;
+  line-height: 1;
+  color: #8a6a8c;
+  cursor: pointer;
+  padding: 0.1rem;
+  border-radius: 6px;
+}
+
+.estrela:hover {
+  background: var(--fundo-faixa);
+}
+
+.cheia {
+  color: var(--turquesa-escuro);
+}
+
+/* Contorno quando a estrela e escolhida pelo teclado */
+.estrela:has(input:focus-visible) {
+  outline: 3px solid var(--turquesa-escuro);
+}
+
+.valor {
+  margin-left: 0.5rem;
+  font-weight: 700;
+}
