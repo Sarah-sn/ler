@@ -197,3 +197,24 @@ class FraseResposta(SQLModel):
     livro_id: int
     texto: str
     referencia: str
+
+
+# ===================== ESQUECI MINHA SENHA =====================
+
+# Pedido de nova senha. Guardamos so o "hash" do codigo enviado por e-mail:
+# mesmo quem visse o banco nao conseguiria usar o link.
+class RedefinicaoSenha(SQLModel, table=True):
+    codigo_hash: str = Field(primary_key=True)
+    usuaria_id: int = Field(foreign_key="usuaria.id", index=True)
+    criado_em: datetime = Field(default_factory=agora)
+    expira_em: datetime
+    usado: bool = False
+
+
+class EsqueciDados(SQLModel):
+    email: str = Field(max_length=200)
+
+
+class RedefinirDados(SQLModel):
+    codigo: str = Field(min_length=10, max_length=200)
+    senha: str = Field(max_length=200)

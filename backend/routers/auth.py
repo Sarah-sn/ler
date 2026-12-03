@@ -1,13 +1,27 @@
+import hashlib
 import os
 import re
 import secrets
+from datetime import datetime, timedelta, timezone
+from html import escape
 
 import bcrypt
-from fastapi import APIRouter, Depends, Header, HTTPException
+from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException
 from sqlmodel import Session, select
 
 from database import pegar_sessao
-from models import CadastroDados, EntrarDados, Sessao, SessaoResposta, Usuaria, UsuariaPublica
+from email_envio import enviar_email
+from models import (
+    CadastroDados,
+    EntrarDados,
+    EsqueciDados,
+    RedefinicaoSenha,
+    RedefinirDados,
+    Sessao,
+    SessaoResposta,
+    Usuaria,
+    UsuariaPublica,
+)
 
 router = APIRouter(prefix="/auth", tags=["login"])
 
@@ -65,6 +79,10 @@ def somente_admin(usuaria: Usuaria = Depends(usuaria_logada)) -> Usuaria:
     return usuaria
 
 
+def senha_valida(senha: str) -> bool:
+    return len(senha) >= 8 and bool(re.search(r"[A-Za-z]", senha)) and bool(re.search(r"\d", senha))
+
+
 # ---------- Rotas ----------
 @router.post("/cadastro", status_code=201)
 def cadastrar(dados: CadastroDados, sessao: Session = Depends(pegar_sessao)) -> SessaoResposta:
@@ -75,7 +93,7 @@ def cadastrar(dados: CadastroDados, sessao: Session = Depends(pegar_sessao)) -> 
         raise erro_campo(422, "nome_usuario", "Use de 3 a 20 caracteres: letras minúsculas, números, _ ou .")
     if not EMAIL_VALIDO.match(email):
         raise erro_campo(422, "email", "Informe um e-mail válido.")
-    if len(dados.senha) < 8 or not re.search(r"[A-Za-z]", dados.senha) or not re.search(r"\d", dados.senha):
+    if not senha_valida(dados.senha):
         raise erro_campo(422, "senha", "A senha precisa ter ao menos 8 caracteres, com letras e números.")
     if sessao.exec(select(Usuaria).where(Usuaria.nome_usuario == nome)).first():
         raise erro_campo(409, "nome_usuario", "Este nome de usuário já está em uso.")
@@ -116,3 +134,90 @@ def sair(
         if registro:
             sessao.delete(registro)
             sessao.commit()
+
+
+# ---------- Esqueci minha senha ----------
+VALIDADE_LINK = timedelta(minutes=30)
+MENSAGEM_ESQUECI = "Se existir uma conta com este e-mail, enviamos um link para criar uma nova senha."
+
+
+def resumo(codigo: str) -> str:
+    """Hash do codigo do link: e o que fica guardado no banco."""
+    return hashlib.sha256(codigo.encode()).hexdigest()
+
+
+def endereco_do_site() -> str:
+    """Endereco do frontend, para montar o link do e-mail."""
+    primeiro = os.getenv("FRONTEND_URL", "").split(",")[0].strip().rstrip("/")
+    return primeiro or "http://localhost:3000"
+
+
+def agora_utc() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def em_utc(data: datetime) -> datetime:
+    """O SQLite devolve datas sem fuso; aqui elas sao tratadas como UTC."""
+    return data if data.tzinfo else data.replace(tzinfo=timezone.utc)
+
+
+@router.post("/esqueci-senha")
+def esqueci_senha(
+    dados: EsqueciDados, tarefas: BackgroundTasks, sessao: Session = Depends(pegar_sessao)
+) -> dict:
+    """Envia por e-mail um link para criar nova senha.
+    A resposta e SEMPRE a mesma, exista ou nao a conta, para nao revelar quem tem cadastro."""
+    usuaria = sessao.exec(select(Usuaria).where(Usuaria.email == dados.email.strip().lower())).first()
+    if not usuaria:
+        return {"mensagem": MENSAGEM_ESQUECI}
+
+    pedidos = sessao.exec(select(RedefinicaoSenha).where(RedefinicaoSenha.usuaria_id == usuaria.id)).all()
+    # Evita spam: no maximo um e-mail por minuto para a mesma conta
+    if any(em_utc(p.criado_em) > agora_utc() - timedelta(minutes=1) for p in pedidos):
+        return {"mensagem": MENSAGEM_ESQUECI}
+    for antigo in pedidos:  # so o link mais novo vale
+        sessao.delete(antigo)
+
+    codigo = secrets.token_urlsafe(32)
+    sessao.add(
+        RedefinicaoSenha(codigo_hash=resumo(codigo), usuaria_id=usuaria.id, expira_em=agora_utc() + VALIDADE_LINK)
+    )
+    sessao.commit()
+
+    link = f"{endereco_do_site()}/redefinir-senha?codigo={codigo}"
+    nome = escape(usuaria.nome_usuario)
+    html = f"""
+    <div style="font-family: Georgia, serif; max-width: 480px; margin: auto; padding: 24px;
+                background: #fbeaf2; border: 1px solid #c8a2c8; border-radius: 16px; color: #2e1f33;">
+      <h1 style="color: #a3306a; margin-top: 0;">LER · Livros, Estrelas e Reinos</h1>
+      <p>Olá, <b>{nome}</b>!</p>
+      <p>Recebemos um pedido para criar uma nova senha para a sua conta.</p>
+      <p style="text-align: center; margin: 28px 0;">
+        <a href="{link}" style="background: #c8a2c8; color: #2e1f33; padding: 12px 24px; border-radius: 999px;
+                  text-decoration: none; font-weight: bold;">Criar nova senha</a>
+      </p>
+      <p style="font-size: 14px;">O link vale por 30 minutos e só pode ser usado uma vez.</p>
+      <p style="font-size: 14px;">Se não foi você, ignore este e-mail: sua senha continua a mesma.</p>
+    </div>"""
+    # Envia depois de responder, para a resposta nao demorar (nem denunciar se a conta existe)
+    tarefas.add_task(enviar_email, usuaria.email, usuaria.nome_usuario, "Crie uma nova senha no LER", html)
+    return {"mensagem": MENSAGEM_ESQUECI}
+
+
+@router.post("/redefinir-senha", status_code=204)
+def redefinir_senha(dados: RedefinirDados, sessao: Session = Depends(pegar_sessao)) -> None:
+    pedido = sessao.get(RedefinicaoSenha, resumo(dados.codigo.strip()))
+    if not pedido or pedido.usado or em_utc(pedido.expira_em) < agora_utc():
+        raise erro_campo(400, "codigo", "Este link é inválido ou já expirou. Peça um novo em \"Esqueci minha senha\".")
+    if not senha_valida(dados.senha):
+        raise erro_campo(422, "senha", "A senha precisa ter ao menos 8 caracteres, com letras e números.")
+
+    usuaria = sessao.get(Usuaria, pedido.usuaria_id)
+    usuaria.senha_hash = criptografar(dados.senha)
+    pedido.usado = True
+    # Por seguranca, desconecta a conta em todos os aparelhos
+    for antiga in sessao.exec(select(Sessao).where(Sessao.usuaria_id == usuaria.id)).all():
+        sessao.delete(antiga)
+    sessao.add(usuaria)
+    sessao.add(pedido)
+    sessao.commit()

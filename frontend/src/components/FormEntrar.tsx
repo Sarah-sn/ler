@@ -52,6 +52,10 @@ export function FormEntrar() {
         />
       </label>
 
+      <p className={styles.linhaEsqueci}>
+        <Link href="/esqueci-senha">Esqueci minha senha</Link>
+      </p>
+
       {erro && (
         <p className={styles.erro} role="alert">
           {erro}

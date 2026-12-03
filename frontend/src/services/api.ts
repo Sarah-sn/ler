@@ -280,3 +280,19 @@ export function enviarFoto(arquivo: File, token: string): Promise<Perfil> {
 export function removerFoto(token: string): Promise<Perfil> {
   return pedir("/perfis/eu/foto", { method: "DELETE", headers: cabecalhos(token) })
 }
+
+// ===================== Esqueci minha senha =====================
+
+/** Pede o e-mail com o link de nova senha. A resposta e sempre a mesma mensagem. */
+export function esqueciSenha(email: string): Promise<{ mensagem: string }> {
+  return pedir("/auth/esqueci-senha", { method: "POST", headers: cabecalhos(), body: JSON.stringify({ email }) })
+}
+
+/** Cria a nova senha usando o codigo que veio no link do e-mail. */
+export function redefinirSenha(codigo: string, senha: string): Promise<void> {
+  return pedir("/auth/redefinir-senha", {
+    method: "POST",
+    headers: cabecalhos(),
+    body: JSON.stringify({ codigo, senha }),
+  })
+}

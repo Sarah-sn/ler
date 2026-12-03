@@ -13,6 +13,7 @@ O foco do projeto é o **frontend com framework (Next.js)**. O backend em Python
 ### Para as leitoras
 - **Cadastro simples:** só nome de usuário, e-mail e senha, com aceite da Política de Privacidade.
 - **Entrar e sair** da conta.
+- **Esqueci minha senha:** link enviado por e-mail (pelo Brevo), válido por 30 minutos e de uso único.
 - **Novo post em um pergaminho** ("Disserte aqui"), com escolha do livro, nota de 1 a 5 estrelas e aviso de **SPOILER**. Com o aviso, o texto fica escondido até a pessoa clicar em "Mostrar spoiler".
 - **Curtidas** em posts e comentários (vale curtir o próprio post).
 - **Comentários e respostas citando o comentário original**, no estilo do WhatsApp.
@@ -50,9 +51,10 @@ ler/
 │   ├── main.py              → inicia a API e junta as rotas
 │   ├── database.py          → conexão com o SQLite (ler.db)
 │   ├── models.py            → tabelas e formatos dos dados
+│   ├── email_envio.py       → envio de e-mails pelo Brevo
 │   ├── requirements.txt     → bibliotecas do Python
 │   └── routers/             → rotas da API
-│       ├── auth.py          → cadastro, entrar, sair
+│       ├── auth.py          → cadastro, entrar, sair, esqueci minha senha
 │       ├── livros.py        → livros e frases marcantes
 │       ├── posts.py         → posts e curtidas
 │       ├── comentarios.py   → comentários, respostas e curtidas
@@ -140,6 +142,8 @@ O GitHub guarda o código; o site roda em dois serviços gratuitos ligados a est
 - Variáveis de ambiente:
   - `ADMIN_EMAIL` = e-mail da administradora
   - `FRONTEND_URL` = endereço do site no Vercel (ex.: `https://ler-xyz.vercel.app`)
+  - `BREVO_API_KEY` = chave da API do [Brevo](https://www.brevo.com) (para o "Esqueci minha senha")
+  - `EMAIL_REMETENTE` = e-mail verificado como remetente no Brevo
 
 **2. Frontend no [Vercel](https://vercel.com)** (Add New → Project → este repositório)
 - Root Directory: `frontend`
@@ -153,6 +157,7 @@ O GitHub guarda o código; o site roda em dois serviços gratuitos ligados a est
 
 ## 🔒 Privacidade e segurança
 - As senhas nunca são guardadas como foram digitadas, só criptografadas (bcrypt).
+- O link de nova senha vale 30 minutos, só pode ser usado uma vez e o banco guarda apenas o hash dele. A resposta é sempre a mesma, exista ou não a conta.
 - Só a administradora consegue cadastrar, editar ou apagar livros e frases. O backend confere isso em toda requisição, não só a tela.
 - Cada leitora só consegue editar o **próprio** perfil.
 - A foto de perfil é conferida pelo conteúdo do arquivo (JPG, PNG ou WEBP, até 2 MB).
