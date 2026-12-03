@@ -57,14 +57,121 @@
   white-space: pre-line;
 }
 
+/* ----- Nevoa magica do spoiler ----- */
+.caixaSpoiler {
+  position: relative;
+  min-height: 5.5rem;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.textoBorrado {
+  filter: blur(9px);
+  user-select: none;
+  padding: 0.5rem;
+}
+
+.nevoa {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background:
+    radial-gradient(ellipse at 20% 30%, rgb(255 255 255 / 0.75), transparent 55%),
+    radial-gradient(ellipse at 80% 70%, rgb(244 194 215 / 0.85), transparent 60%),
+    radial-gradient(ellipse at 50% 50%, rgb(200 162 200 / 0.9), rgb(200 162 200 / 0.6));
+  background-size: 200% 200%;
+  backdrop-filter: blur(4px);
+  animation: nevoaFlutuando 7s ease-in-out infinite alternate;
+}
+
+/* Brilhinhos piscando dentro da nevoa */
+.nevoa::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle, white 1.5px, transparent 2px),
+    radial-gradient(circle, #fff6c9 1px, transparent 1.5px);
+  background-size: 46px 38px, 29px 33px;
+  background-position: 0 0, 13px 17px;
+  animation: brilhar 2.4s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes nevoaFlutuando {
+  from {
+    background-position: 0% 0%;
+  }
+  to {
+    background-position: 100% 100%;
+  }
+}
+
+@keyframes brilhar {
+  from {
+    opacity: 0.2;
+  }
+  to {
+    opacity: 0.9;
+  }
+}
+
+/* Ao clicar: a nevoa se espalha e some */
+.dissolvendo {
+  animation: dissolver 0.9s ease-out forwards;
+}
+
+.dissolvendo .botaoSpoiler {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+@keyframes dissolver {
+  to {
+    opacity: 0;
+    transform: scale(1.25);
+    filter: blur(12px);
+  }
+}
+
+/* O texto aparece desembacando */
+.textoRevelado {
+  animation: desembacar 0.6s ease-out;
+}
+
+@keyframes desembacar {
+  from {
+    filter: blur(9px);
+    opacity: 0.4;
+  }
+  to {
+    filter: blur(0);
+    opacity: 1;
+  }
+}
+
 .botaoSpoiler {
+  position: relative;
   font-family: var(--fonte-interface);
-  padding: 0.5rem 1rem;
-  border: 1px dashed var(--borda);
-  border-radius: 8px;
-  background: var(--fundo-faixa);
-  color: var(--texto);
+  font-weight: 600;
+  padding: 0.55rem 1.1rem;
+  border: 1.5px solid var(--turquesa-escuro);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.85);
+  color: var(--turquesa-escuro);
   cursor: pointer;
+  box-shadow: 0 2px 8px rgb(46 31 51 / 0.2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nevoa,
+  .nevoa::before,
+  .textoRevelado {
+    animation: none;
+  }
 }
 
 .acoes {

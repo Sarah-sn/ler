@@ -42,3 +42,32 @@
   margin-left: 0.5rem;
   font-weight: 700;
 }
+
+/* Cada estrela acende uma depois da outra, com um brilho dourado */
+.acesa {
+  display: inline-block;
+  animation: acender 0.45s ease-out backwards;
+  text-shadow: 0 0 6px rgb(64 224 208 / 0.5);
+}
+
+@keyframes acender {
+  0% {
+    transform: scale(0.6) rotate(-20deg);
+    color: #8a6a8c;
+    text-shadow: none;
+  }
+  55% {
+    transform: scale(1.35) rotate(8deg);
+    color: #ffd86b;
+    text-shadow: 0 0 14px #ffd86b, 0 0 4px white;
+  }
+  100% {
+    transform: scale(1) rotate(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .acesa {
+    animation: none;
+  }
+}

@@ -4,7 +4,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useEffect, useState, type FormEvent } from "react"
 import { buscarLivros, buscarPosts, criarPost, ErroApi, type Livro } from "@/services/api"
-import { soltarEstrelas } from "@/services/animacoes"
+import { esperar, menosMovimento, soltarEstrelas } from "@/services/animacoes"
 import { limparSessao, useSessao } from "@/services/sessao"
 import { Pergaminho } from "./Pergaminho"
 import { SeletorEstrelas } from "./SeletorEstrelas"
@@ -25,6 +25,7 @@ export function FormPost({ aoPublicar }: { aoPublicar?: () => void } = {}) {
   const [spoiler, setSpoiler] = useState(false)
   const [erro, setErro] = useState("")
   const [enviando, setEnviando] = useState(false)
+  const [selado, setSelado] = useState(false) // mostra o selo de cera depois de publicar
 
   // Busca a lista de livros para o campo de escolha
   useEffect(() => {
@@ -66,6 +67,11 @@ export function FormPost({ aoPublicar }: { aoPublicar?: () => void } = {}) {
           if (meusPosts.length === 1) soltarEstrelas()
         })
         .catch(() => {}) // a animacao e so um enfeite: se falhar, nada acontece
+
+      // Carimba o selo de cera e espera a animacao antes de sair da tela
+      setSelado(true)
+      await esperar(menosMovimento() ? 300 : 1100)
+      setSelado(false)
       if (aoPublicar) {
         setLivroId("")
         setNota(0)
@@ -120,6 +126,7 @@ export function FormPost({ aoPublicar }: { aoPublicar?: () => void } = {}) {
       />
 
       <Pergaminho
+        selado={selado}
         valor={texto}
         onMudar={(t) => {
           setTexto(t)

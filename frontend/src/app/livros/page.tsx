@@ -18,7 +18,12 @@ export default async function Livros() {
           {livros.map((livro) => (
             <li key={livro.id}>
               <Link href={`/livros/${livro.id}`} className={styles.card}>
-                <CapaLivro titulo={livro.titulo} capaUrl={livro.capa_url} />
+                {/* Ao passar o mouse, o livro "sai da estante" em 3D */}
+                <div className={styles.estante}>
+                  <div className={styles.livro3d}>
+                    <CapaLivro titulo={livro.titulo} capaUrl={livro.capa_url} />
+                  </div>
+                </div>
                 <h2 className={styles.nomeLivro}>{livro.titulo}</h2>
                 <p className={styles.autora}>{livro.autora}</p>
               </Link>

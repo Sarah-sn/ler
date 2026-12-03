@@ -6,6 +6,17 @@
   border-left: 1px solid #d9c09a;
   border-right: 1px solid #d9c09a;
   box-shadow: 0 6px 14px rgb(46 31 51 / 0.25);
+  /* Desenrola: a parte visivel cresce de cima para baixo */
+  animation: desenrolar 0.9s cubic-bezier(0.3, 0.7, 0.4, 1) both;
+}
+
+@keyframes desenrolar {
+  from {
+    clip-path: inset(-20px -14px calc(100% - 13px) -14px);
+  }
+  to {
+    clip-path: inset(-20px -14px -20px -14px);
+  }
 }
 
 .pergaminho::before,
@@ -26,6 +37,17 @@
 
 .pergaminho::after {
   bottom: -9px;
+  /* A rola de baixo comeca junto da de cima e desce enquanto o papel abre */
+  animation: descerRola 0.9s cubic-bezier(0.3, 0.7, 0.4, 1) both;
+}
+
+@keyframes descerRola {
+  from {
+    bottom: calc(100% - 9px);
+  }
+  to {
+    bottom: -9px;
+  }
 }
 
 .texto {
@@ -48,4 +70,69 @@
 .texto:focus-visible {
   outline: 2px dashed var(--turquesa-escuro);
   outline-offset: 6px;
+}
+
+/* ----- Selo de cera (aparece ao publicar) ----- */
+.selo {
+  position: absolute;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  width: 78px;
+  height: 78px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* bordas irregulares, como cera derretida */
+  border-radius: 47% 53% 50% 50% / 53% 47% 53% 47%;
+  background: radial-gradient(circle at 35% 30%, #e2b6e2, #9b5aa8 45%, #6a2f78 80%);
+  box-shadow:
+    0 3px 6px rgb(46 31 51 / 0.45),
+    inset 0 -4px 8px rgb(46 31 51 / 0.35),
+    inset 0 3px 6px rgb(255 255 255 / 0.35);
+  animation: carimbar 0.6s cubic-bezier(0.2, 0.8, 0.3, 1.2) both;
+}
+
+/* aro interno do selo */
+.selo::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border: 2px solid rgb(255 255 255 / 0.35);
+  border-radius: 50%;
+}
+
+.letraSelo {
+  font-family: var(--fonte-titulo);
+  font-size: 2.4rem;
+  font-weight: 700;
+  color: #f6e3f3;
+  text-shadow:
+    0 -1px 1px rgb(46 31 51 / 0.6),
+    0 1px 1px rgb(255 255 255 / 0.4);
+}
+
+@keyframes carimbar {
+  0% {
+    opacity: 0;
+    transform: translateY(-50px) scale(2.4) rotate(-35deg);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(0) scale(0.88) rotate(-10deg);
+  }
+  80% {
+    transform: scale(1.06) rotate(-13deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-12deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pergaminho,
+  .pergaminho::after,
+  .selo {
+    animation: none;
+  }
 }

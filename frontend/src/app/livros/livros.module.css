@@ -52,3 +52,48 @@
   border-radius: 12px;
   text-align: center;
 }
+
+/* ----- Livro saindo da estante (3D) ----- */
+.estante {
+  perspective: 700px;
+}
+
+.livro3d {
+  position: relative;
+  border-radius: 10px;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transition:
+    transform 0.45s cubic-bezier(0.3, 0.7, 0.4, 1),
+    box-shadow 0.45s;
+}
+
+/* Lateral das paginas, que aparece quando o livro gira */
+.livro3d::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 100%;
+  width: 14px;
+  transform-origin: left center;
+  transform: rotateY(90deg);
+  background: repeating-linear-gradient(90deg, #fbf2e2 0 2px, #e8d8bd 2px 3px);
+  border-radius: 0 3px 3px 0;
+}
+
+.card:hover .livro3d,
+.card:focus-visible .livro3d {
+  transform: rotateY(-28deg) translateZ(10px);
+  box-shadow: 14px 10px 18px rgb(46 31 51 / 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .livro3d {
+    transition: none;
+  }
+  .card:hover .livro3d,
+  .card:focus-visible .livro3d {
+    transform: none;
+  }
+}

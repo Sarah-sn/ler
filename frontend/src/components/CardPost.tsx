@@ -4,6 +4,7 @@ import Link from "next/link"
 import { useState } from "react"
 import { Estrelas } from "@/components/Estrelas"
 import { curtirPost, type Post } from "@/services/api"
+import { menosMovimento } from "@/services/animacoes"
 import { Avatar } from "./Avatar"
 import { BotaoCurtir } from "./BotaoCurtir"
 import styles from "./CardPost.module.css"
@@ -19,9 +20,16 @@ function tempoDesde(dataIso: string): string {
 }
 
 export function CardPost({ post }: { post: Post }) {
-  // O texto com spoiler comeca escondido
-  const [mostrarSpoiler, setMostrarSpoiler] = useState(false)
-  const escondido = post.spoiler && !mostrarSpoiler
+  // O texto com spoiler comeca escondido atras de uma nevoa magica
+  const [spoiler, setSpoiler] = useState<"escondido" | "dissolvendo" | "visivel">(
+    post.spoiler ? "escondido" : "visivel",
+  )
+
+  function revelarSpoiler() {
+    if (menosMovimento()) return setSpoiler("visivel")
+    setSpoiler("dissolvendo") // a nevoa se desfaz...
+    setTimeout(() => setSpoiler("visivel"), 900) // ...e depois sai da pagina
+  }
 
   return (
     <article className={styles.card}>
@@ -46,12 +54,25 @@ export function CardPost({ post }: { post: Post }) {
         Livro: <Link href={`/livros/${post.livro_id}`}>{post.livro}</Link> <Estrelas nota={post.nota} />
       </p>
 
-      {escondido ? (
-        <button type="button" className={styles.botaoSpoiler} onClick={() => setMostrarSpoiler(true)}>
-          Mostrar spoiler
-        </button>
+      {spoiler === "visivel" ? (
+        <p className={`${styles.texto} ${post.spoiler ? styles.textoRevelado : ""}`}>{post.texto}</p>
       ) : (
-        <p className={styles.texto}>{post.texto}</p>
+        <div className={styles.caixaSpoiler}>
+          {/* O texto fica borrado por baixo da nevoa; leitores de tela so o recebem depois do clique */}
+          <p className={`${styles.texto} ${styles.textoBorrado}`} aria-hidden="true">
+            {post.texto}
+          </p>
+          <div className={spoiler === "dissolvendo" ? `${styles.nevoa} ${styles.dissolvendo}` : styles.nevoa}>
+            <button
+              type="button"
+              className={styles.botaoSpoiler}
+              onClick={revelarSpoiler}
+              disabled={spoiler === "dissolvendo"}
+            >
+              <span aria-hidden="true">✨ </span>Mostrar spoiler
+            </button>
+          </div>
+        </div>
       )}
 
       <footer className={styles.acoes}>

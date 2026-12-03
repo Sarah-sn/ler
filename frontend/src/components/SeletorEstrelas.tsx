@@ -22,7 +22,15 @@ export function SeletorEstrelas({ nota, onMudar }: { nota: number; onMudar: (not
               onChange={() => onMudar(n)}
               className="visually-hidden"
             />
-            <span aria-hidden="true">★</span>
+            {/* key muda a cada nota escolhida: assim a animacao de "acender" recomeca */}
+            <span
+              aria-hidden="true"
+              key={n <= nota ? `acesa-${nota}` : "apagada"}
+              className={n <= nota ? styles.acesa : undefined}
+              style={{ animationDelay: `${(n - 1) * 0.09}s` }}
+            >
+              ★
+            </span>
             <span className="visually-hidden">{n === 1 ? "1 estrela" : `${n} estrelas`}</span>
           </label>
         ))}
