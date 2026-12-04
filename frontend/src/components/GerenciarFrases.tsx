@@ -8,7 +8,6 @@ import styles from "./GerenciarFrases.module.css"
 
 const vazia: NovaFrase = { texto: "", referencia: "" }
 
-/** Campos de uma frase (usados para adicionar e para editar). */
 function CamposFrase({ dados, onMudar }: { dados: NovaFrase; onMudar: (d: NovaFrase) => void }) {
   return (
     <>
@@ -35,7 +34,6 @@ function CamposFrase({ dados, onMudar }: { dados: NovaFrase; onMudar: (d: NovaFr
   )
 }
 
-/** Area da administradora para adicionar, editar e apagar as frases marcantes de um livro (RF06). */
 export function GerenciarFrases({ livroId, frases }: { livroId: number; frases: Frase[] }) {
   const router = useRouter()
   const [nova, setNova] = useState<NovaFrase>(vazia)
@@ -44,18 +42,17 @@ export function GerenciarFrases({ livroId, frases }: { livroId: number; frases: 
   const [erro, setErro] = useState("")
   const [ocupado, setOcupado] = useState(false)
 
-  /** Roda uma acao na API com o token, mostrando erro se der errado. */
   async function executar(acao: (token: string) => Promise<unknown>): Promise<boolean> {
     const sessao = pegarSessao()
     if (!sessao) {
-      setErro("Entre como administradora para continuar.")
+      setErro("Entre com a conta de administração para continuar.")
       return false
     }
     setOcupado(true)
     setErro("")
     try {
       await acao(sessao.token)
-      router.refresh() // busca a lista atualizada
+      router.refresh()
       return true
     } catch (e) {
       setErro(e instanceof ErroApi ? e.message : "Não foi possível salvar. O backend está ligado?")

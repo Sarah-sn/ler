@@ -3,7 +3,7 @@
   flex-shrink: 0;
   border-radius: 50%;
   border: 2px solid var(--turquesa-escuro);
-  object-fit: cover; /* corta a foto sem deformar */
+  object-fit: cover;
   background: var(--fundo-faixa);
 }
 

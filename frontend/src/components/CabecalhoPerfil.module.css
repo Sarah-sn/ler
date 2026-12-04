@@ -144,7 +144,6 @@
   font-weight: 600;
 }
 
-/* Mostra o contorno de foco no botao de foto quando se navega pelo teclado */
 .botaoSecundario:focus-within {
   outline: 2px solid var(--turquesa-escuro);
   outline-offset: 2px;

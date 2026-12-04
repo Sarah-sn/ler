@@ -17,7 +17,7 @@
 
 .capa {
   flex-shrink: 0;
-  width: 180px !important; /* a capa da pagina do livro e maior que a do catalogo */
+  width: 180px !important;
 }
 
 .info {
@@ -85,7 +85,6 @@
   border-radius: 12px;
 }
 
-/* ----- Frases marcantes ----- */
 .frases {
   margin-top: 2.5rem;
 }
@@ -117,7 +116,6 @@
   box-sizing: border-box;
 }
 
-/* Aspas grandes decorativas */
 .frase::before {
   content: "❝";
   position: absolute;
@@ -139,5 +137,15 @@
   margin-top: 0.5rem;
   text-align: right;
   font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.foraDoCatalogo {
+  max-width: 900px;
+  margin: 0 auto 1.25rem;
+  padding: 0.75rem 1rem;
+  border: 1.5px dashed var(--turquesa-escuro);
+  border-radius: 10px;
+  background: var(--fundo-faixa);
   font-weight: 600;
 }

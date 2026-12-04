@@ -10,7 +10,7 @@ import "./globals.css"
 
 export const metadata: Metadata = {
   title: "LER - Livros, Estrelas e Reinos",
-  description: "Rede social de leitoras",
+  description: "Rede social para quem ama ler",
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

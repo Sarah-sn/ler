@@ -33,7 +33,6 @@
   color: var(--turquesa-escuro);
 }
 
-/* Contorno quando a estrela e escolhida pelo teclado */
 .estrela:has(input:focus-visible) {
   outline: 3px solid var(--turquesa-escuro);
 }
@@ -43,7 +42,6 @@
   font-weight: 700;
 }
 
-/* Cada estrela acende uma depois da outra, com um brilho dourado */
 .acesa {
   display: inline-block;
   animation: acender 0.45s ease-out backwards;

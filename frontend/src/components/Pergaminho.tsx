@@ -1,10 +1,5 @@
 import styles from "./Pergaminho.module.css"
 
-/**
- * Area de escrita em formato de pergaminho, com o "Disserte aqui".
- * Ao aparecer, o pergaminho se desenrola de cima para baixo.
- * Com "selado", um selo de cera e carimbado no canto (depois de publicar).
- */
 export function Pergaminho({
   valor,
   onMudar,

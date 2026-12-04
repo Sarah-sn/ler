@@ -20,13 +20,12 @@ a {
   outline-offset: 2px;
 }
 
-/* Estrutura: barra lateral + conteudo */
 .app {
   min-height: 100vh;
 }
 
 .conteudo {
-  padding: 1rem 1rem 6rem; /* espaco embaixo para a barra do celular */
+  padding: 1rem 1rem 6rem;
 }
 
 .faixa {
@@ -43,7 +42,6 @@ main {
   margin: 0 auto;
 }
 
-/* Computador: barra lateral fixa a esquerda */
 @media (min-width: 768px) {
   .app {
     display: grid;
@@ -55,7 +53,6 @@ main {
   }
 }
 
-/* Esconde visualmente, mas mantem para leitores de tela */
 .visually-hidden {
   position: absolute;
   width: 1px;

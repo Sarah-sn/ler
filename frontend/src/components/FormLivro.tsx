@@ -9,10 +9,6 @@ import styles from "./FormLivro.module.css"
 
 const vazio: NovoLivro = { titulo: "", autora: "", genero: "", sinopse: "", capa_url: "" }
 
-/**
- * Formulario de livro. Sem "livro": cadastra um novo.
- * Com "livro": vem preenchido e salva as alteracoes desse livro (editar).
- */
 export function FormLivro({ livro }: { livro?: Livro } = {}) {
   const router = useRouter()
   const editando = Boolean(livro)
@@ -25,24 +21,23 @@ export function FormLivro({ livro }: { livro?: Livro } = {}) {
   const [sucesso, setSucesso] = useState("")
   const [enviando, setEnviando] = useState(false)
 
-  // Atualiza um campo do formulario sem apagar os outros
   function mudar(campo: keyof NovoLivro, valor: string) {
     setDados({ ...dados, [campo]: valor })
   }
 
   async function enviar(evento: FormEvent<HTMLFormElement>) {
-    evento.preventDefault() // impede a pagina de recarregar
+    evento.preventDefault()
     setErro("")
     setSucesso("")
 
     if (!dados.titulo.trim() || !dados.autora.trim()) {
-      setErro("Preencha o título e a autora do livro.")
+      setErro("Preencha o título e a autoria do livro.")
       return
     }
 
     const sessao = pegarSessao()
     if (!sessao) {
-      setErro("Entre como administradora para salvar livros.")
+      setErro("Entre com a conta de administração para salvar livros.")
       return
     }
 
@@ -64,7 +59,7 @@ export function FormLivro({ livro }: { livro?: Livro } = {}) {
         setDados(vazio)
         setSucesso(`"${novo.titulo}" foi cadastrado no catálogo!`)
       }
-      router.refresh() // atualiza os dados da pagina
+      router.refresh()
     } catch (e) {
       setErro(e instanceof ErroApi ? e.message : "Não foi possível salvar. Verifique se o backend está ligado.")
     } finally {
@@ -82,7 +77,7 @@ export function FormLivro({ livro }: { livro?: Livro } = {}) {
       </label>
 
       <label className={styles.campo}>
-        <span>Autora *</span>
+        <span>Autoria *</span>
         <input value={dados.autora} onChange={(e) => mudar("autora", e.target.value)} maxLength={120} required />
       </label>
 
@@ -120,7 +115,6 @@ export function FormLivro({ livro }: { livro?: Livro } = {}) {
             Na página da imagem, clique com o botão direito → &quot;Copiar endereço da imagem&quot; e cole aqui.
           </span>
         </label>
-        {/* Previa: mostra como a capa vai ficar antes de salvar */}
         <div className={styles.previa}>
           <CapaLivro
             key={dados.capa_url}

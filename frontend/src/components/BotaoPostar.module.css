@@ -1,7 +1,7 @@
 .botao {
   position: fixed;
   right: 1rem;
-  bottom: 5.5rem; /* no celular, fica acima da barra de menu */
+  bottom: 5.5rem;
   z-index: 20;
   width: 64px;
   height: 64px;
@@ -24,7 +24,6 @@
   font-size: 1.9rem;
 }
 
-/* A pena fica por cima do pergaminho, inclinada */
 .pena {
   position: absolute;
   right: 6px;

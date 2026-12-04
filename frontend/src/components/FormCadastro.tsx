@@ -9,7 +9,6 @@ import styles from "./Formulario.module.css"
 
 type Campo = "nome_usuario" | "email" | "senha" | "aceite"
 
-/** Confere os campos no navegador antes de enviar (o backend confere de novo). */
 function validar(nome: string, email: string, senha: string, aceite: boolean) {
   const erros: Partial<Record<Campo, string>> = {}
   if (!/^[a-z0-9_.]{3,20}$/.test(nome)) erros.nome_usuario = "Use de 3 a 20 caracteres: letras minúsculas, números, _ ou ."
@@ -40,7 +39,7 @@ export function FormCadastro() {
     setEnviando(true)
     try {
       const sessao = await cadastrar({ nome_usuario: nome, email: email.trim(), senha })
-      salvarSessao(sessao) // ja entra na conta
+      salvarSessao(sessao)
       router.push("/")
     } catch (e) {
       if (e instanceof ErroApi && e.campo) setErros({ [e.campo]: e.message })
@@ -56,7 +55,7 @@ export function FormCadastro() {
 
       <label className={styles.campo}>
         Nome de usuário
-        <span className={styles.dica}>É como as outras leitoras vão te ver. Ex.: carla.leitora</span>
+        <span className={styles.dica}>É como a comunidade vai te ver. Ex.: lua.livros</span>
         <input
           autoComplete="username"
           value={nome}

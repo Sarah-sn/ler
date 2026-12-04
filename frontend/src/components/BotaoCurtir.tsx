@@ -8,10 +8,6 @@ import styles from "./BotaoCurtir.module.css"
 
 type Coracao = { id: number; x: number; tamanho: number; atraso: number; simbolo: string }
 
-/**
- * Botao de coracao usado nos posts e nos comentarios (RF22 e RF23).
- * Recebe a funcao que fala com a API (curtirPost ou curtirComentario).
- */
 export function BotaoCurtir({
   id,
   curtidas,
@@ -30,7 +26,6 @@ export function BotaoCurtir({
   const [enviando, setEnviando] = useState(false)
   const [coracoes, setCoracoes] = useState<Coracao[]>([])
 
-  /** Solta 1 coracao grande subindo + 5 pequenos espalhados. */
   function soltarCoracoes() {
     const agora = Date.now()
     const novos: Coracao[] = [
@@ -47,26 +42,25 @@ export function BotaoCurtir({
     setTimeout(() => setCoracoes((atuais) => atuais.filter((c) => c.id < agora)), 1400)
   }
 
-  // O coracao fica "cheio" se a leitora logada esta na lista de quem curtiu
   const curtido = sessao ? lista.includes(sessao.usuaria.id) : false
 
   async function clicar() {
     const atual = pegarSessao()
     if (!atual) {
-      router.push("/entrar") // precisa estar logada para curtir
+      router.push("/entrar")
       return
     }
-    // Atualiza a tela na hora (antes da resposta do backend), para parecer instantaneo
+
     const eu = atual.usuaria.id
-    if (!curtido) soltarCoracoes() // so ao curtir, nao ao descurtir
+    if (!curtido) soltarCoracoes()
     setLista(curtido ? lista.filter((x) => x !== eu) : [...lista, eu])
     setTotal(curtido ? total - 1 : total + 1)
     setEnviando(true)
     try {
       const resposta = await acao(id, atual.token)
-      setTotal(resposta.curtidas) // confirma com o numero real do backend
+      setTotal(resposta.curtidas)
     } catch (e) {
-      // Deu errado: volta como estava
+
       setLista(lista)
       setTotal(total)
       if (e instanceof ErroApi && e.status === 401) {

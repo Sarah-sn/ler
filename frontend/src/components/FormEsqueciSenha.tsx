@@ -5,7 +5,6 @@ import { useState, type FormEvent } from "react"
 import { esqueciSenha } from "@/services/api"
 import styles from "./Formulario.module.css"
 
-/** Passo 1: a leitora informa o e-mail e recebe um link para criar nova senha. */
 export function FormEsqueciSenha() {
   const [email, setEmail] = useState("")
   const [erro, setErro] = useState("")

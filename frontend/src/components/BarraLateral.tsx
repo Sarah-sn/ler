@@ -14,7 +14,6 @@ export function BarraLateral() {
         <Image src="/logo.jpg" alt="" width={56} height={56} className={styles.logoImagem} />
       </Link>
 
-      {/* Enquanto o Next.js descobre a pagina atual, mostra o menu sem destaque */}
       <Suspense fallback={<MenuLateral paginaAtual="" />}>
         <MenuLateralComLinkAtivo />
       </Suspense>

@@ -25,7 +25,7 @@ export function FormEntrar() {
     try {
       const sessao = await entrar({ email: email.trim(), senha })
       salvarSessao(sessao)
-      router.push("/") // vai para o feed
+      router.push("/")
     } catch (e) {
       setErro(e instanceof ErroApi && e.status === 401 ? e.message : "Não foi possível entrar. O backend está ligado?")
       setEnviando(false)
@@ -35,7 +35,7 @@ export function FormEntrar() {
   return (
     <form onSubmit={enviar} className={styles.cartao} noValidate>
       <h1 className={styles.titulo}>Entrar</h1>
-      <p className={styles.subtitulo}>Que bom te ver de novo, leitora!</p>
+      <p className={styles.subtitulo}>Que bom te ver de novo!</p>
 
       <label className={styles.campo}>
         E-mail

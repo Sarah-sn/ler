@@ -19,20 +19,17 @@ from routers.auth import usuaria_logada
 
 
 def url_foto(usuaria: Usuaria | None) -> str:
-    """Caminho publico da foto de perfil, ou "" se a leitora nao tiver foto."""
     return f"/uploads/fotos/{usuaria.foto}" if usuaria and usuaria.foto else ""
 
 router = APIRouter(prefix="/posts", tags=["posts"])
 
 
 def recalcular_media(livro: Livro, sessao: Session) -> None:
-    """Regra da media (RN04 a RN07): so conta o post MAIS RECENTE de cada leitora
-    e posts apagados pela administradora nao entram."""
     posts = sessao.exec(
-        select(Post).where(Post.livro_id == livro.id, Post.removido == False).order_by(Post.criado_em)  # noqa: E712
+        select(Post).where(Post.livro_id == livro.id, Post.removido == False).order_by(Post.criado_em)
     ).all()
     ultima_nota: dict[int, int] = {}
-    for post in posts:  # do mais antigo ao mais novo: o mais novo sobrescreve
+    for post in posts:
         ultima_nota[post.usuaria_id] = post.nota
     notas = list(ultima_nota.values())
     livro.total_leitoras = len(notas)
@@ -41,10 +38,7 @@ def recalcular_media(livro: Livro, sessao: Session) -> None:
 
 
 def apagar_post_completo(post: Post, sessao: Session) -> None:
-    """Apaga o post junto com as curtidas e os comentarios dele (RN14)."""
     comentarios = sessao.exec(select(Comentario).where(Comentario.post_id == post.id)).all()
-    # Primeiro desfaz as ligacoes "resposta -> comentario original": o PostgreSQL
-    # nao deixa apagar um comentario enquanto uma resposta ainda aponta para ele.
     for comentario in comentarios:
         comentario.responde_a = None
         sessao.add(comentario)
@@ -91,9 +85,7 @@ def buscar_post_publicado(post_id: int, sessao: Session) -> Post:
 def listar_posts(
     livro_id: int | None = None, usuario: str | None = None, sessao: Session = Depends(pegar_sessao)
 ) -> list[PostResposta]:
-    """Lista os posts do mais novo ao mais antigo. Filtros opcionais:
-    ?livro_id=3 (posts de um livro) e ?usuario=carla (posts de uma leitora, para o perfil)."""
-    consulta = select(Post).where(Post.removido == False)  # noqa: E712
+    consulta = select(Post).where(Post.removido == False)
     if livro_id is not None:
         consulta = consulta.where(Post.livro_id == livro_id)
     if usuario is not None:
@@ -107,18 +99,37 @@ def buscar_post(post_id: int, sessao: Session = Depends(pegar_sessao)) -> PostRe
     return montar_resposta(buscar_post_publicado(post_id, sessao), sessao)
 
 
+def livro_fora_do_catalogo(titulo: str, autora: str, usuaria: Usuaria, sessao: Session) -> Livro:
+    titulo = " ".join(titulo.split())
+    autora = " ".join(autora.split())
+    if not titulo:
+        raise HTTPException(status_code=422, detail={"campo": "titulo_novo", "mensagem": "Escreva o título do livro."})
+    if not autora:
+        raise HTTPException(status_code=422, detail={"campo": "autora_nova", "mensagem": "Escreva a autoria do livro."})
+    existente = sessao.exec(select(Livro).where(func.lower(Livro.titulo) == titulo.lower())).first()
+    if existente:
+        return existente
+    livro = Livro(titulo=titulo, autora=autora, no_catalogo=False, sugerido_por=usuaria.id)
+    sessao.add(livro)
+    sessao.flush()
+    return livro
+
+
 @router.post("", status_code=201)
 def criar_post(
     dados: PostCriar,
     usuaria: Usuaria = Depends(usuaria_logada),
     sessao: Session = Depends(pegar_sessao),
 ) -> PostResposta:
-    livro = sessao.get(Livro, dados.livro_id)
-    if not livro:
-        raise HTTPException(status_code=404, detail="Livro não encontrado")
     texto = dados.texto.strip()
     if not texto:
         raise HTTPException(status_code=422, detail="Escreva o seu post antes de publicar")
+    if dados.livro_id is not None:
+        livro = sessao.get(Livro, dados.livro_id)
+        if not livro:
+            raise HTTPException(status_code=404, detail="Livro não encontrado")
+    else:
+        livro = livro_fora_do_catalogo(dados.titulo_novo, dados.autora_nova, usuaria, sessao)
 
     post = Post(usuaria_id=usuaria.id, livro_id=livro.id, texto=texto, nota=dados.nota, spoiler=dados.spoiler)
     sessao.add(post)
@@ -135,7 +146,6 @@ def curtir_post(
     usuaria: Usuaria = Depends(usuaria_logada),
     sessao: Session = Depends(pegar_sessao),
 ) -> CurtidaResposta:
-    """Curte o post; se a leitora ja tinha curtido, desfaz a curtida (RN12)."""
     buscar_post_publicado(post_id, sessao)
     existente = sessao.get(CurtidaPost, (usuaria.id, post_id))
     if existente:

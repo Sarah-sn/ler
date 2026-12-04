@@ -10,31 +10,30 @@ import { Pergaminho } from "./Pergaminho"
 import { SeletorEstrelas } from "./SeletorEstrelas"
 import styles from "./Formulario.module.css"
 
-/**
- * Formulario de novo post. Usado na pagina /postar e tambem dentro do perfil.
- * Quando recebe "aoPublicar" (perfil), fica na mesma pagina e limpa o formulario depois de publicar.
- */
+const LIVRO_NOVO = "novo"
+
 export function FormPost({ aoPublicar }: { aoPublicar?: () => void } = {}) {
   const Titulo = aoPublicar ? "h2" : "h1"
   const router = useRouter()
   const sessao = useSessao()
   const [livros, setLivros] = useState<Livro[] | null>(null)
   const [livroId, setLivroId] = useState("")
+  const [tituloNovo, setTituloNovo] = useState("")
+  const [autoraNova, setAutoraNova] = useState("")
+  const livroNovo = livroId === LIVRO_NOVO
   const [nota, setNota] = useState(0)
   const [texto, setTexto] = useState("")
   const [spoiler, setSpoiler] = useState(false)
   const [erro, setErro] = useState("")
   const [enviando, setEnviando] = useState(false)
-  const [selado, setSelado] = useState(false) // mostra o selo de cera depois de publicar
+  const [selado, setSelado] = useState(false)
 
-  // Busca a lista de livros para o campo de escolha
   useEffect(() => {
     buscarLivros()
       .then(setLivros)
       .catch(() => setErro("Não foi possível carregar os livros. O backend está ligado?"))
   }, [])
 
-  // Sem login nao da para postar: mostra um convite para entrar
   if (!sessao) {
     return (
       <div className={styles.cartao}>
@@ -54,40 +53,48 @@ export function FormPost({ aoPublicar }: { aoPublicar?: () => void } = {}) {
     evento.preventDefault()
     setErro("")
     if (!livroId) return setErro("Escolha o livro do post.")
+    if (livroNovo && !tituloNovo.trim()) return setErro("Escreva o título do livro.")
+    if (livroNovo && !autoraNova.trim()) return setErro("Escreva a autoria do livro.")
     if (nota === 0) return setErro("Escolha uma nota de 1 a 5 estrelas.")
     if (!texto.trim()) return setErro("Escreva sua experiência no pergaminho.")
     if (!sessao) return
 
     setEnviando(true)
     try {
-      await criarPost({ livro_id: Number(livroId), nota, texto: texto.trim(), spoiler }, sessao.token)
-      // Se este e o unico post dela, e o primeiro: chuva de estrelas!
+      const livro = livroNovo
+        ? { livro_id: null, titulo_novo: tituloNovo.trim(), autora_nova: autoraNova.trim() }
+        : { livro_id: Number(livroId) }
+      await criarPost({ ...livro, nota, texto: texto.trim(), spoiler }, sessao.token)
+
       buscarPosts(undefined, sessao.usuaria.nome_usuario)
         .then((meusPosts) => {
           if (meusPosts.length === 1) soltarEstrelas()
         })
-        .catch(() => {}) // a animacao e so um enfeite: se falhar, nada acontece
+        .catch(() => {})
 
-      // Carimba o selo de cera e espera a animacao antes de sair da tela
       setSelado(true)
       await esperar(menosMovimento() ? 300 : 1100)
       setSelado(false)
       if (aoPublicar) {
         setLivroId("")
+        setTituloNovo("")
+        setAutoraNova("")
         setNota(0)
         setTexto("")
         setSpoiler(false)
         setEnviando(false)
         aoPublicar()
-        router.refresh() // atualiza a lista de posts do perfil
+        router.refresh()
       } else {
-        router.push("/") // volta para o feed, onde o post novo aparece
+        router.push("/")
         router.refresh()
       }
     } catch (e) {
       if (e instanceof ErroApi && e.status === 401) {
-        limparSessao() // a sessao expirou: pede para entrar de novo
+        limparSessao()
         setErro("Sua sessão expirou. Entre novamente para publicar.")
+      } else if (e instanceof ErroApi && e.status === 422) {
+        setErro(e.message)
       } else {
         setErro("Não foi possível publicar. O backend está ligado?")
       }
@@ -114,8 +121,40 @@ export function FormPost({ aoPublicar }: { aoPublicar?: () => void } = {}) {
               {livro.titulo} — {livro.autora}
             </option>
           ))}
+          {livros !== null && <option value={LIVRO_NOVO}>📚 Meu livro não está no catálogo</option>}
         </select>
       </label>
+
+      {livroNovo && (
+        <fieldset className={styles.livroNovo}>
+          <legend>Livro fora do catálogo</legend>
+          <label className={styles.campo}>
+            Título do livro *
+            <input
+              value={tituloNovo}
+              onChange={(e) => {
+                setTituloNovo(e.target.value)
+                setErro("")
+              }}
+              maxLength={200}
+            />
+          </label>
+          <label className={styles.campo}>
+            Autoria *
+            <input
+              value={autoraNova}
+              onChange={(e) => {
+                setAutoraNova(e.target.value)
+                setErro("")
+              }}
+              maxLength={120}
+            />
+          </label>
+          <p className={styles.dicaLivroNovo}>
+            Seu post é publicado na hora, e o livro entra no catálogo depois de revisado.
+          </p>
+        </fieldset>
+      )}
 
       <SeletorEstrelas
         nota={nota}

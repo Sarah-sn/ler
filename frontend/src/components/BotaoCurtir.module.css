@@ -1,5 +1,5 @@
 .botao {
-  position: relative; /* os coracoes que sobem partem daqui */
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
@@ -27,7 +27,6 @@
   font-weight: 700;
 }
 
-/* Coracao do botao "pulsa" quando a leitora curte */
 .pulsar {
   display: inline-block;
   animation: pulsar 0.45s ease;
@@ -45,7 +44,6 @@
   }
 }
 
-/* Coracoes que sobem e somem */
 .coracao {
   position: absolute;
   left: 0.6rem;
@@ -70,7 +68,6 @@
   }
 }
 
-/* Menos movimento: sem coracoes voando, so o coracao do botao muda de cor */
 @media (prefers-reduced-motion: reduce) {
   .coracao {
     display: none;

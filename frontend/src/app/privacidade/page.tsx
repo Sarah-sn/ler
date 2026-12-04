@@ -8,12 +8,12 @@ export default function Privacidade() {
 
       <h2>Quais dados coletamos</h2>
       <p>
-        Apenas nome de usuário, e-mail e senha. A senha é guardada criptografada: nem a administradora consegue vê-la.
+        Apenas nome de usuário, e-mail e senha. A senha é guardada criptografada: nem a administração do site consegue vê-la.
         Também guardamos o que você publica: posts, notas e comentários.
       </p>
 
       <h2>Para que usamos</h2>
-      <p>Para manter sua conta, mostrar seus posts às outras leitoras e calcular a média de estrelas dos livros.</p>
+      <p>Para manter sua conta, mostrar seus posts ao restante da comunidade e calcular a média de estrelas dos livros.</p>
 
       <h2>Seus direitos (LGPD)</h2>
       <p>Você pode pedir a exclusão da sua conta e de todos os seus dados a qualquer momento.</p>

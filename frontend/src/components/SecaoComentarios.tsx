@@ -8,7 +8,6 @@ import { limparSessao, pegarSessao, useSessao } from "@/services/sessao"
 import { BotaoCurtir } from "./BotaoCurtir"
 import styles from "./SecaoComentarios.module.css"
 
-/** Lista de comentarios do post + campo para comentar e responder (RF17, RF18, RF23). */
 export function SecaoComentarios({ postId, comentarios }: { postId: number; comentarios: Comentario[] }) {
   const router = useRouter()
   const sessao = useSessao()
@@ -20,7 +19,7 @@ export function SecaoComentarios({ postId, comentarios }: { postId: number; come
   function responder(comentario: Comentario) {
     setRespondendo(comentario)
     setErro("")
-    document.getElementById("campo-comentario")?.focus() // leva o cursor para o campo de texto
+    document.getElementById("campo-comentario")?.focus()
   }
 
   async function enviar(evento: FormEvent<HTMLFormElement>) {
@@ -37,7 +36,7 @@ export function SecaoComentarios({ postId, comentarios }: { postId: number; come
       await comentar(postId, { texto: texto.trim(), responde_a: respondendo?.id ?? null }, atual.token)
       setTexto("")
       setRespondendo(null)
-      router.refresh() // recarrega a lista de comentarios
+      router.refresh()
     } catch (e) {
       if (e instanceof ErroApi && e.status === 401) {
         limparSessao()
@@ -62,7 +61,6 @@ export function SecaoComentarios({ postId, comentarios }: { postId: number; come
         <ul className={styles.lista}>
           {comentarios.map((c) => (
             <li key={c.id} className={styles.comentario}>
-              {/* Trecho citado, como nas respostas do WhatsApp */}
               {c.citacao && (
                 <blockquote className={styles.citacao}>
                   <strong>{c.citacao.autora}</strong>

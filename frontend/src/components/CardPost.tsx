@@ -9,7 +9,6 @@ import { Avatar } from "./Avatar"
 import { BotaoCurtir } from "./BotaoCurtir"
 import styles from "./CardPost.module.css"
 
-/** Transforma a data do post em "agora", "30min", "5h" ou "2d". */
 function tempoDesde(dataIso: string): string {
   const minutos = Math.floor((Date.now() - new Date(dataIso).getTime()) / 60000)
   if (minutos < 1) return "agora"
@@ -20,15 +19,15 @@ function tempoDesde(dataIso: string): string {
 }
 
 export function CardPost({ post }: { post: Post }) {
-  // O texto com spoiler comeca escondido atras de uma nevoa magica
+
   const [spoiler, setSpoiler] = useState<"escondido" | "dissolvendo" | "visivel">(
     post.spoiler ? "escondido" : "visivel",
   )
 
   function revelarSpoiler() {
     if (menosMovimento()) return setSpoiler("visivel")
-    setSpoiler("dissolvendo") // a nevoa se desfaz...
-    setTimeout(() => setSpoiler("visivel"), 900) // ...e depois sai da pagina
+    setSpoiler("dissolvendo")
+    setTimeout(() => setSpoiler("visivel"), 900)
   }
 
   return (
@@ -58,7 +57,6 @@ export function CardPost({ post }: { post: Post }) {
         <p className={`${styles.texto} ${post.spoiler ? styles.textoRevelado : ""}`}>{post.texto}</p>
       ) : (
         <div className={styles.caixaSpoiler}>
-          {/* O texto fica borrado por baixo da nevoa; leitores de tela so o recebem depois do clique */}
           <p className={`${styles.texto} ${styles.textoBorrado}`} aria-hidden="true">
             {post.texto}
           </p>

@@ -2,11 +2,6 @@
 
 import styles from "./SeletorEstrelas.module.css"
 
-/**
- * Escolha da nota de 1 a 5 estrelas (RF11).
- * Sao 5 botoes de radio "escondidos" com estrelas no lugar: assim funciona
- * com mouse, com teclado (setas) e com leitor de tela.
- */
 export function SeletorEstrelas({ nota, onMudar }: { nota: number; onMudar: (nota: number) => void }) {
   return (
     <fieldset className={styles.grupo}>
@@ -22,7 +17,6 @@ export function SeletorEstrelas({ nota, onMudar }: { nota: number; onMudar: (not
               onChange={() => onMudar(n)}
               className="visually-hidden"
             />
-            {/* key muda a cada nota escolhida: assim a animacao de "acender" recomeca */}
             <span
               aria-hidden="true"
               key={n <= nota ? `acesa-${nota}` : "apagada"}

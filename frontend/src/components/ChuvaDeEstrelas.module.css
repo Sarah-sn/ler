@@ -3,7 +3,7 @@
   inset: 0;
   z-index: 100;
   overflow: hidden;
-  pointer-events: none; /* nao atrapalha os cliques */
+  pointer-events: none;
 }
 
 .estrela {
@@ -79,7 +79,6 @@
   }
 }
 
-/* Quem pediu ao sistema "menos movimento" (enjoo, labirintite) ve so a mensagem */
 @media (prefers-reduced-motion: reduce) {
   .ceu {
     display: none;

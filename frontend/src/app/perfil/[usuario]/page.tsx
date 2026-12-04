@@ -15,7 +15,6 @@ export default async function Perfil({ params }: { params: Promise<{ usuario: st
 
   return (
     <main>
-      {/* key: quando o perfil muda (foto/bio salvas), o cabecalho recomeca com os dados novos */}
       <CabecalhoPerfil key={`${perfil.bio}|${perfil.foto_url}`} perfil={perfil} />
       <NovoPostPerfil donaId={perfil.id} />
 

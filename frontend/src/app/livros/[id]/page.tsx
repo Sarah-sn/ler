@@ -11,13 +11,17 @@ export default async function Livro({ params }: { params: Promise<{ id: string }
   const { id } = await params
   const livro = await buscarLivro(id)
 
-  // Se o livro nao existe, mostra a pagina "nao encontrada"
   if (!livro) notFound()
 
   const [posts, frases] = await Promise.all([buscarPosts(livro.id), buscarFrases(livro.id)])
 
   return (
     <main>
+      {!livro.no_catalogo && (
+        <p className={styles.foraDoCatalogo} role="status">
+          📬 Este livro ainda não está no catálogo, mas você já pode ler e escrever posts sobre ele.
+        </p>
+      )}
       <article className={styles.livro}>
         <CapaLivro titulo={livro.titulo} capaUrl={livro.capa_url} className={styles.capa} />
 
@@ -32,7 +36,7 @@ export default async function Livro({ params }: { params: Promise<{ id: string }
                 <Estrelas nota={Math.round(livro.media)} />
                 <span>
                   {livro.media.toFixed(1).replace(".", ",")} ({livro.total_leitoras}{" "}
-                  {livro.total_leitoras === 1 ? "leitora" : "leitoras"})
+                  {livro.total_leitoras === 1 ? "avaliação" : "avaliações"})
                 </span>
               </>
             ) : (
@@ -66,7 +70,7 @@ export default async function Livro({ params }: { params: Promise<{ id: string }
       )}
 
       <section className={styles.posts}>
-        <h2 className={styles.tituloPosts}>O que as leitoras acharam</h2>
+        <h2 className={styles.tituloPosts}>O que a comunidade achou</h2>
         {posts.length === 0 ? (
           <p className={styles.semPosts}>
             Ninguém dissertou sobre este livro ainda. <Link href="/postar">Seja a primeira!</Link>

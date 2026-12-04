@@ -6,7 +6,6 @@ import { ErroApi, redefinirSenha } from "@/services/api"
 import { limparSessao } from "@/services/sessao"
 import styles from "./Formulario.module.css"
 
-/** Passo 2: aberta pelo link do e-mail; a leitora escolhe a nova senha. */
 export function FormRedefinirSenha({ codigo }: { codigo: string }) {
   const [senha, setSenha] = useState("")
   const [confirmacao, setConfirmacao] = useState("")
@@ -24,7 +23,7 @@ export function FormRedefinirSenha({ codigo }: { codigo: string }) {
     setEnviando(true)
     try {
       await redefinirSenha(codigo, senha)
-      limparSessao() // o backend desconectou a conta de todos os aparelhos
+      limparSessao()
       setPronto(true)
     } catch (e) {
       if (e instanceof ErroApi && e.campo === "codigo") setLinkInvalido(true)

@@ -11,7 +11,7 @@ export function BotaoApagarLivro({ id, titulo }: { id: number; titulo: string })
   const [apagando, setApagando] = useState(false)
 
   async function apagar() {
-    // Pede confirmacao antes de apagar, porque nao da para desfazer
+
     if (!window.confirm(`Apagar "${titulo}" do catálogo?`)) return
     const sessao = pegarSessao()
     if (!sessao) return

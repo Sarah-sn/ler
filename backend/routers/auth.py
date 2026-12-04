@@ -29,7 +29,6 @@ NOME_VALIDO = re.compile(r"^[a-z0-9_.]{3,20}$")
 EMAIL_VALIDO = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]{2,}$")
 
 
-# ---------- Senhas (RNF08: guardadas criptografadas com bcrypt) ----------
 def criptografar(senha: str) -> str:
     return bcrypt.hashpw(senha.encode()[:72], bcrypt.gensalt()).decode()
 
@@ -39,7 +38,7 @@ def senha_confere(senha: str, senha_hash: str) -> bool:
 
 
 def criar_sessao(usuaria: Usuaria, sessao: Session) -> SessaoResposta:
-    token = secrets.token_urlsafe(32)  # codigo aleatorio e impossivel de adivinhar
+    token = secrets.token_urlsafe(32)
     sessao.add(Sessao(token=token, usuaria_id=usuaria.id))
     sessao.commit()
     return SessaoResposta(token=token, usuaria=UsuariaPublica.model_validate(usuaria, from_attributes=True))
@@ -49,11 +48,9 @@ def erro_campo(status: int, campo: str, mensagem: str) -> HTTPException:
     return HTTPException(status_code=status, detail={"campo": campo, "mensagem": mensagem})
 
 
-# ---------- Quem esta logada? (usado pelas outras rotas) ----------
 def usuaria_logada(
     authorization: str | None = Header(default=None), sessao: Session = Depends(pegar_sessao)
 ) -> Usuaria:
-    """Le o cabecalho 'Authorization: Bearer <token>' e devolve a leitora logada."""
     if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(status_code=401, detail="Entre na sua conta para continuar")
     registro = sessao.get(Sessao, authorization.removeprefix("Bearer "))
@@ -66,7 +63,6 @@ def usuaria_logada(
 def usuaria_opcional(
     authorization: str | None = Header(default=None), sessao: Session = Depends(pegar_sessao)
 ) -> Usuaria | None:
-    """Igual a usuaria_logada, mas devolve None em vez de dar erro (para paginas publicas)."""
     try:
         return usuaria_logada(authorization, sessao)
     except HTTPException:
@@ -75,7 +71,7 @@ def usuaria_opcional(
 
 def somente_admin(usuaria: Usuaria = Depends(usuaria_logada)) -> Usuaria:
     if usuaria.perfil != "admin":
-        raise HTTPException(status_code=403, detail="Apenas a administradora pode fazer isso")
+        raise HTTPException(status_code=403, detail="Apenas a administração do site pode fazer isso")
     return usuaria
 
 
@@ -83,7 +79,6 @@ def senha_valida(senha: str) -> bool:
     return len(senha) >= 8 and bool(re.search(r"[A-Za-z]", senha)) and bool(re.search(r"\d", senha))
 
 
-# ---------- Rotas ----------
 @router.post("/cadastro", status_code=201)
 def cadastrar(dados: CadastroDados, sessao: Session = Depends(pegar_sessao)) -> SessaoResposta:
     nome = dados.nome_usuario.strip().lower()
@@ -100,7 +95,6 @@ def cadastrar(dados: CadastroDados, sessao: Session = Depends(pegar_sessao)) -> 
     if sessao.exec(select(Usuaria).where(Usuaria.email == email)).first():
         raise erro_campo(409, "email", "Já existe uma conta com este e-mail.")
 
-    # Quem se cadastrar com o e-mail definido no .env vira administradora
     email_admin = os.getenv("ADMIN_EMAIL", "").strip().lower()
     perfil = "admin" if email_admin and email == email_admin else "leitora"
 
@@ -108,14 +102,13 @@ def cadastrar(dados: CadastroDados, sessao: Session = Depends(pegar_sessao)) -> 
     sessao.add(usuaria)
     sessao.commit()
     sessao.refresh(usuaria)
-    return criar_sessao(usuaria, sessao)  # ja entra na conta depois do cadastro
+    return criar_sessao(usuaria, sessao)
 
 
 @router.post("/entrar")
 def entrar(dados: EntrarDados, sessao: Session = Depends(pegar_sessao)) -> SessaoResposta:
     usuaria = sessao.exec(select(Usuaria).where(Usuaria.email == dados.email.strip().lower())).first()
     if not usuaria or not senha_confere(dados.senha, usuaria.senha_hash):
-        # Mesma mensagem nos dois casos, para nao revelar quais e-mails tem conta
         raise HTTPException(status_code=401, detail="E-mail ou senha incorretos.")
     return criar_sessao(usuaria, sessao)
 
@@ -136,18 +129,15 @@ def sair(
             sessao.commit()
 
 
-# ---------- Esqueci minha senha ----------
 VALIDADE_LINK = timedelta(minutes=30)
 MENSAGEM_ESQUECI = "Se existir uma conta com este e-mail, enviamos um link para criar uma nova senha."
 
 
 def resumo(codigo: str) -> str:
-    """Hash do codigo do link: e o que fica guardado no banco."""
     return hashlib.sha256(codigo.encode()).hexdigest()
 
 
 def endereco_do_site() -> str:
-    """Endereco do frontend, para montar o link do e-mail."""
     primeiro = os.getenv("FRONTEND_URL", "").split(",")[0].strip().rstrip("/")
     return primeiro or "http://localhost:3000"
 
@@ -157,7 +147,6 @@ def agora_utc() -> datetime:
 
 
 def em_utc(data: datetime) -> datetime:
-    """O SQLite devolve datas sem fuso; aqui elas sao tratadas como UTC."""
     return data if data.tzinfo else data.replace(tzinfo=timezone.utc)
 
 
@@ -165,17 +154,14 @@ def em_utc(data: datetime) -> datetime:
 def esqueci_senha(
     dados: EsqueciDados, tarefas: BackgroundTasks, sessao: Session = Depends(pegar_sessao)
 ) -> dict:
-    """Envia por e-mail um link para criar nova senha.
-    A resposta e SEMPRE a mesma, exista ou nao a conta, para nao revelar quem tem cadastro."""
     usuaria = sessao.exec(select(Usuaria).where(Usuaria.email == dados.email.strip().lower())).first()
     if not usuaria:
         return {"mensagem": MENSAGEM_ESQUECI}
 
     pedidos = sessao.exec(select(RedefinicaoSenha).where(RedefinicaoSenha.usuaria_id == usuaria.id)).all()
-    # Evita spam: no maximo um e-mail por minuto para a mesma conta
     if any(em_utc(p.criado_em) > agora_utc() - timedelta(minutes=1) for p in pedidos):
         return {"mensagem": MENSAGEM_ESQUECI}
-    for antigo in pedidos:  # so o link mais novo vale
+    for antigo in pedidos:
         sessao.delete(antigo)
 
     codigo = secrets.token_urlsafe(32)
@@ -199,7 +185,6 @@ def esqueci_senha(
       <p style="font-size: 14px;">O link vale por 30 minutos e só pode ser usado uma vez.</p>
       <p style="font-size: 14px;">Se não foi você, ignore este e-mail: sua senha continua a mesma.</p>
     </div>"""
-    # Envia depois de responder, para a resposta nao demorar (nem denunciar se a conta existe)
     tarefas.add_task(enviar_email, usuaria.email, usuaria.nome_usuario, "Crie uma nova senha no LER", html)
     return {"mensagem": MENSAGEM_ESQUECI}
 
@@ -215,7 +200,6 @@ def redefinir_senha(dados: RedefinirDados, sessao: Session = Depends(pegar_sessa
     usuaria = sessao.get(Usuaria, pedido.usuaria_id)
     usuaria.senha_hash = criptografar(dados.senha)
     pedido.usado = True
-    # Por seguranca, desconecta a conta em todos os aparelhos
     for antiga in sessao.exec(select(Sessao).where(Sessao.usuaria_id == usuaria.id)).all():
         sessao.delete(antiga)
     sessao.add(usuaria)

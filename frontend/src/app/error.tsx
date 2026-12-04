@@ -1,11 +1,11 @@
-"use client" // Telas de erro precisam rodar no navegador
+"use client"
 
 import { useEffect } from "react"
 import styles from "./error.module.css"
 
 export default function Erro({ error, retry }: { error: unknown; retry: () => void }) {
   useEffect(() => {
-    // Mostra o erro tecnico no console (F12), para quem esta desenvolvendo
+
     console.error(error)
   }, [error])
 

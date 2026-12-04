@@ -34,7 +34,6 @@
   box-shadow: 0 8px 20px rgb(46 31 51 / 0.12);
 }
 
-
 .nomeLivro {
   font-size: 1rem;
   margin: 0.75rem 0 0.25rem;
@@ -53,7 +52,6 @@
   text-align: center;
 }
 
-/* ----- Livro saindo da estante (3D) ----- */
 .estante {
   perspective: 700px;
 }
@@ -68,7 +66,6 @@
     box-shadow 0.45s;
 }
 
-/* Lateral das paginas, que aparece quando o livro gira */
 .livro3d::after {
   content: "";
   position: absolute;

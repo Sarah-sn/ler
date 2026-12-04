@@ -1,0 +1,158 @@
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.cartao {
+  padding: 1rem 1.25rem;
+  background: white;
+  border: 1px solid var(--lilas);
+  border-left: 5px solid var(--turquesa-escuro);
+  border-radius: 12px;
+}
+
+.linha {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.cabecalho {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.icone {
+  font-size: 1.6rem;
+}
+
+.dados {
+  min-width: 0;
+}
+
+.nome {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--texto);
+  text-decoration: none;
+}
+
+a.nome:hover {
+  text-decoration: underline;
+}
+
+.detalhe {
+  margin: 0.2rem 0 0;
+  font-size: 0.9rem;
+}
+
+.selo {
+  margin-left: 0.5rem;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  background: var(--lilas);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.9rem;
+}
+
+.juntar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.9rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--lilas);
+  font-size: 0.9rem;
+}
+
+.juntar label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  flex: 1;
+  min-width: 14rem;
+}
+
+.juntar select,
+.busca input {
+  font: inherit;
+  padding: 0.5rem 0.6rem;
+  border: 1.5px solid var(--lilas);
+  border-radius: 8px;
+  background: var(--fundo-faixa);
+  color: var(--texto);
+}
+
+.busca {
+  display: block;
+  margin-bottom: 1rem;
+}
+
+.busca input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.botaoPrincipal,
+.botaoContorno {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 0 1rem;
+  border-radius: 999px;
+  font-family: var(--fonte-interface);
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.botaoPrincipal {
+  border: 0;
+  background: var(--lilas);
+  color: var(--texto);
+}
+
+.botaoContorno {
+  border: 1.5px solid var(--turquesa-escuro);
+  background: white;
+  color: var(--turquesa-escuro);
+}
+
+.resumo {
+  margin: 0 0 0.75rem;
+}
+
+.vazio {
+  padding: 1rem;
+  background: var(--fundo-faixa);
+  border-radius: 10px;
+}
+
+.sucesso {
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  background: #e3f4f2;
+  color: var(--turquesa-escuro);
+  font-weight: 600;
+}
+
+.erro {
+  color: #8a2d57;
+  font-weight: 600;
+}

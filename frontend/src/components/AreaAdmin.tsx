@@ -1,26 +1,27 @@
 "use client"
 
 import Link from "next/link"
-import type { ReactNode } from "react"
+import { useSyncExternalStore, type ReactNode } from "react"
 import { useSessao } from "@/services/sessao"
 
-/**
- * Mostra o conteudo so para a administradora.
- * Atencao: isto controla apenas a TELA. Quem protege de verdade e o backend,
- * que recusa cadastrar ou apagar livros sem o login da administradora.
- */
+const semAssinatura = () => () => {}
+
 export function AreaAdmin({ children }: { children: ReactNode }) {
   const sessao = useSessao()
+  const noNavegador = useSyncExternalStore(semAssinatura, () => true, () => false)
 
-  if (!sessao) {
+  if (!noNavegador) return null
+  if (sessao?.usuaria.perfil !== "admin") {
     return (
-      <p>
-        Esta área é só da administradora. <Link href="/entrar">Entre na sua conta</Link> para continuar.
-      </p>
+      <div style={{ textAlign: "center", padding: "3rem 1rem" }}>
+        <p style={{ fontSize: "3rem", margin: 0 }} aria-hidden="true">
+          🔍
+        </p>
+        <h1 style={{ fontFamily: "var(--fonte-titulo)", fontSize: "2rem" }}>Página não encontrada</h1>
+        <p>A página que você procurou não existe ou foi removida.</p>
+        <Link href="/">Voltar ao início</Link>
+      </div>
     )
-  }
-  if (sessao.usuaria.perfil !== "admin") {
-    return <p>Você não tem permissão para acessar esta área.</p>
   }
   return <>{children}</>
 }

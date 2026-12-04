@@ -7,19 +7,18 @@ import styles from "./ChuvaDeEstrelas.module.css"
 type Estrela = {
   id: number
   simbolo: string
-  esquerda: number // posicao horizontal (% da tela)
-  atraso: number // segundos ate comecar a cair
-  duracao: number // segundos caindo
-  tamanho: number // rem
+  esquerda: number
+  atraso: number
+  duracao: number
+  tamanho: number
   cor: string
-  giro: number // graus
+  giro: number
 }
 
 const SIMBOLOS = ["★", "✦", "✧", "⭐", "✨"]
 const CORES = ["#f4c2d7", "#c8a2c8", "#0a5c55", "#a3306a", "#ffd86b"]
-const DURACAO_TOTAL = 4500 // ms ate tudo sumir
+const DURACAO_TOTAL = 4500
 
-/** Cria estrelas com posicoes e velocidades sorteadas (fica fora do render). */
 function sortearEstrelas(): Estrela[] {
   return Array.from({ length: 45 }, (_, i) => ({
     id: Date.now() + i,
@@ -33,7 +32,6 @@ function sortearEstrelas(): Estrela[] {
   }))
 }
 
-/** Estrelinhas caindo do topo da tela + mensagem de parabens (primeiro post). */
 export function ChuvaDeEstrelas() {
   const [estrelas, setEstrelas] = useState<Estrela[]>([])
 
@@ -54,7 +52,6 @@ export function ChuvaDeEstrelas() {
 
   return (
     <>
-      {/* aria-hidden: leitores de tela nao precisam ouvir 45 estrelas */}
       <div className={styles.ceu} aria-hidden="true">
         {estrelas.map((e) => (
           <span
@@ -75,9 +72,8 @@ export function ChuvaDeEstrelas() {
           </span>
         ))}
       </div>
-      {/* A mensagem e lida pelos leitores de tela e aparece mesmo sem animacao */}
       <p className={styles.mensagem} role="status">
-        ✨ Seu primeiro post! Bem-vinda ao reino ✨
+        ✨ Seu primeiro post! Boas-vindas ao reino ✨
       </p>
     </>
   )

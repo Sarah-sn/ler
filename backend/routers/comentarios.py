@@ -32,7 +32,7 @@ def montar_comentario(comentario: Comentario, sessao: Session) -> ComentarioResp
             citacao = Citacao(
                 id=original.id,
                 autora=nome_da_autora(original.usuaria_id, sessao),
-                texto=original.texto[:140],  # so um trecho, como no WhatsApp
+                texto=original.texto[:140],
             )
     curtido_por = sessao.exec(
         select(CurtidaComentario.usuaria_id).where(CurtidaComentario.comentario_id == comentario.id)
@@ -86,7 +86,6 @@ def curtir_comentario(
     usuaria: Usuaria = Depends(usuaria_logada),
     sessao: Session = Depends(pegar_sessao),
 ) -> CurtidaResposta:
-    """Curte o comentario; se ja tinha curtido, desfaz (RF23 / RN12)."""
     if not sessao.get(Comentario, comentario_id):
         raise HTTPException(status_code=404, detail="Comentário não encontrado")
     existente = sessao.get(CurtidaComentario, (usuaria.id, comentario_id))

@@ -5,7 +5,6 @@ import { useSessao } from "@/services/sessao"
 import { FormPost } from "./FormPost"
 import styles from "./NovoPostPerfil.module.css"
 
-/** Botao "Escrever novo post" que aparece so no perfil da propria leitora. */
 export function NovoPostPerfil({ donaId }: { donaId: number }) {
   const sessao = useSessao()
   const [aberto, setAberto] = useState(false)

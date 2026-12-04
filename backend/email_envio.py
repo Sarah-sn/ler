@@ -1,14 +1,3 @@
-"""Envio de e-mails pelo Brevo (https://www.brevo.com), usando a API HTTP deles.
-
-Por que nao Gmail/SMTP? O plano gratis do Render bloqueia as portas de e-mail (25, 465, 587).
-A API do Brevo usa HTTPS (porta 443), que funciona em qualquer lugar.
-
-Configuracao no .env (ou no Environment do Render):
-  BREVO_API_KEY=xkeysib-...          chave criada no painel do Brevo
-  EMAIL_REMETENTE=seu.email@...      e-mail verificado como remetente no Brevo
-Sem BREVO_API_KEY (por exemplo, no computador), o e-mail NAO e enviado:
-o conteudo aparece no terminal do backend, para testar.
-"""
 import json
 import os
 import urllib.error
@@ -41,7 +30,6 @@ def enviar_email(para: str, nome: str, assunto: str, html: str) -> None:
         with urllib.request.urlopen(pedido, timeout=15) as resposta:
             print(f"[E-MAIL] enviado para {para} (status {resposta.status})")
     except urllib.error.HTTPError as erro:
-        # Mostra o motivo no log (ex.: chave errada, remetente nao verificado)
         print(f"[E-MAIL] o Brevo recusou ({erro.code}): {erro.read().decode(errors='replace')}")
-    except Exception as erro:  # sem internet, tempo esgotado...
+    except Exception as erro:
         print(f"[E-MAIL] falha ao enviar: {erro}")

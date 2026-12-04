@@ -2,15 +2,18 @@
 
 import Link from "next/link"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
-import { sair, type Usuaria } from "@/services/api"
+import { useEffect, useState } from "react"
+import { buscarPedidos, sair, type Usuaria } from "@/services/api"
+import { aoMudarPedidos } from "@/services/avisos"
 import { limparSessao, pegarSessao, useSessao } from "@/services/sessao"
 import styles from "./BarraLateral.module.css"
 
 type Item = {
   href: string
   texto: string
-  curto: string // nome menor, usado na barra do celular
+  curto: string
   icone: string
+  aviso?: number
 }
 
 type Secao = {
@@ -27,14 +30,17 @@ const descubra: Secao = {
   ],
 }
 
-/** Monta as secoes do menu conforme quem esta logada. */
-function montarSecoes(usuaria: Usuaria | null): Secao[] {
+function montarSecoes(usuaria: Usuaria | null, pedidos: number): Secao[] {
   const secoes: Secao[] = [descubra]
 
   if (usuaria?.perfil === "admin") {
     secoes.push({
       titulo: "Administração",
-      itens: [{ href: "/admin/livros", texto: "Livros, frases e fanarts", curto: "Livros", icone: "📖" }],
+      itens: [
+        { href: "/admin/livros", texto: "Livros, frases e fanarts", curto: "Livros", icone: "📖" },
+        { href: "/admin/pedidos", texto: "Pedidos de livros", curto: "Pedidos", icone: "🔔", aviso: pedidos },
+        { href: "/admin/comunidade", texto: "Comunidade", curto: "Comunidade", icone: "👥" },
+      ],
     })
   }
 
@@ -51,12 +57,29 @@ function montarSecoes(usuaria: Usuaria | null): Secao[] {
 export function MenuLateral({ paginaAtual }: { paginaAtual: string }) {
   const router = useRouter()
   const sessao = useSessao()
-  const secoes = montarSecoes(sessao?.usuaria ?? null)
+  const [pedidos, setPedidos] = useState(0)
+  const token = sessao?.usuaria.perfil === "admin" ? sessao.token : null
+  const secoes = montarSecoes(sessao?.usuaria ?? null, token ? pedidos : 0)
+
+  useEffect(() => {
+    if (!token) return
+    let ativo = true
+    const contar = () =>
+      buscarPedidos(token)
+        .then((lista) => ativo && setPedidos(lista.length))
+        .catch(() => {})
+    contar()
+    const parar = aoMudarPedidos(contar)
+    return () => {
+      ativo = false
+      parar()
+    }
+  }, [token, paginaAtual])
 
   async function sairDaConta() {
     const atual = pegarSessao()
     limparSessao()
-    if (atual) await sair(atual.token).catch(() => {}) // avisa o backend; se falhar, tudo bem
+    if (atual) await sair(atual.token).catch(() => {})
     router.push("/")
   }
 
@@ -80,6 +103,11 @@ export function MenuLateral({ paginaAtual }: { paginaAtual: string }) {
                     </span>
                     <span className={styles.textoLongo}>{item.texto}</span>
                     <span className={styles.textoCurto}>{item.curto}</span>
+                    {!!item.aviso && (
+                      <span className={styles.aviso} aria-label={`${item.aviso} novos`}>
+                        {item.aviso}
+                      </span>
+                    )}
                   </Link>
                 </li>
               )

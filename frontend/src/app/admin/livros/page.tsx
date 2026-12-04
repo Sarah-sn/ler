@@ -10,10 +10,8 @@ export default async function AdminLivros() {
 
   return (
     <main>
-      <h1 className={styles.titulo}>Livros do catálogo</h1>
-
-      {/* So a administradora logada ve o formulario e os botoes de editar e apagar */}
       <AreaAdmin>
+        <h1 className={styles.titulo}>Livros do catálogo</h1>
         <FormLivro />
 
         <section className={styles.lista}>

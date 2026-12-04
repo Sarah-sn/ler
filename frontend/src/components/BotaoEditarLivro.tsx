@@ -3,7 +3,6 @@
 import Link from "next/link"
 import { useSessao } from "@/services/sessao"
 
-/** Atalho "Editar livro" na pagina do livro. So aparece para a administradora. */
 export function BotaoEditarLivro({ id }: { id: number }) {
   const sessao = useSessao()
   if (sessao?.usuaria.perfil !== "admin") return null

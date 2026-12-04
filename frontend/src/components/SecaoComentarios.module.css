@@ -32,7 +32,6 @@
   font-family: var(--fonte-post);
 }
 
-/* Caixinha com o trecho do comentario respondido (estilo WhatsApp) */
 .citacao {
   margin: 0 0 0.5rem;
   padding: 0.4rem 0.6rem;

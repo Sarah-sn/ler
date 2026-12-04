@@ -1,6 +1,5 @@
 "use client"
 
-/* eslint-disable @next/next/no-img-element -- a previa usa um link temporario do navegador (blob:) */
 import { useRouter } from "next/navigation"
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react"
 import { enviarFoto, ErroApi, removerFoto, salvarBio, type Perfil } from "@/services/api"
@@ -11,7 +10,6 @@ import styles from "./CabecalhoPerfil.module.css"
 const LIMITE_BIO = 160
 const TIPOS_ACEITOS = ["image/jpeg", "image/png", "image/webp"]
 
-/** Topo do perfil: foto, nome, bio e numeros. A propria leitora pode editar (RF05). */
 export function CabecalhoPerfil({ perfil }: { perfil: Perfil }) {
   const router = useRouter()
   const sessao = useSessao()
@@ -25,7 +23,6 @@ export function CabecalhoPerfil({ perfil }: { perfil: Perfil }) {
   const [erro, setErro] = useState("")
   const [salvando, setSalvando] = useState(false)
 
-  // A previa da foto escolhida e um link temporario (blob:); apagamos quando ela e trocada
   useEffect(() => {
     return () => {
       if (previa) URL.revokeObjectURL(previa)
@@ -67,7 +64,7 @@ export function CabecalhoPerfil({ perfil }: { perfil: Perfil }) {
       setEditando(false)
       setNovaFoto(null)
       setPrevia("")
-      router.refresh() // busca o perfil atualizado no backend
+      router.refresh()
     } catch (e) {
       if (e instanceof ErroApi && e.status === 401) {
         limparSessao()
@@ -80,7 +77,6 @@ export function CabecalhoPerfil({ perfil }: { perfil: Perfil }) {
     }
   }
 
-  // Foto que aparece na tela durante a edicao
   const fotoAtual = tirarFoto ? "" : perfil.foto_url
 
   return (
@@ -91,8 +87,8 @@ export function CabecalhoPerfil({ perfil }: { perfil: Perfil }) {
             <Avatar nome={perfil.nome_usuario} foto={perfil.foto_url} tamanho={104} />
             <div className={styles.identidade}>
               <h1 className={styles.nome}>{perfil.nome_usuario}</h1>
-              {perfil.perfil === "admin" && <span className={styles.selo}>👑 Administradora</span>}
-              <p className={styles.desde}>Leitora desde {desde}</p>
+              {perfil.perfil === "admin" && <span className={styles.selo}>👑 Administração</span>}
+              <p className={styles.desde}>No LER desde {desde}</p>
             </div>
           </div>
 

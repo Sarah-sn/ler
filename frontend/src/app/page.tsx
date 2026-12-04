@@ -6,7 +6,6 @@ import styles from "./page.module.css"
 export default async function Feed() {
   const posts = await buscarPosts()
 
-  // Antes do primeiro post, mostra um convite para escrever
   if (posts.length === 0) {
     return (
       <main className={styles.vazio}>
