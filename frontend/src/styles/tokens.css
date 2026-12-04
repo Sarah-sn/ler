@@ -1,20 +1,17 @@
 :root {
-  /* Paleta base do LER */
   --rosa: #f4c2d7;
   --lilas: #c8a2c8;
   --turquesa: #40e0d0;
   --turquesa-escuro: #0a5c55;
 
-  /* Tons usados no layout (derivados da paleta) */
-  --fundo-pagina: #FFF3C4;
-  --fundo-lateral: #FFF3C4;
-  --fundo-card: #F8D3E3;
-  --fundo-faixa: #f891f8;
-  --rosa-logo: #c46192;
+  --fundo-pagina: #d6ebf8;
+  --fundo-lateral: #eeddf0;
+  --fundo-card: #fad6e5;
+  --fundo-faixa: #e9daf0;
+  --rosa-logo: #a3306a;
   --texto: #2e1f33;
-  --borda: #2e1f33;
+  --borda: #0a5c55;
 
-  /* Fontes */
   --fonte-titulo: "Cormorant Garamond", Georgia, serif;
   --fonte-post: "Josefin Slab", Georgia, serif;
   --fonte-interface: system-ui, "Segoe UI", sans-serif;
