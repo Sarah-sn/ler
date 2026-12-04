@@ -1,7 +1,0 @@
-fastapi 
-uvicorn 
-sqlmodel 
-bcrypt 
-python-multipart 
-python-dotenv 
-psycopg[binary]
